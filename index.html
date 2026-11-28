@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PinPast 3.0.39</title>
+<title>PinPast 3.0.40</title>
 <link rel="icon" href="images/pinpast-logo.png" type="image/png">
 <link rel="apple-touch-icon" href="images/pinpast-logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="css/style.css?v=3.0.39">
-<link rel="stylesheet" href="css/retro.css?v=3.0.39">
+<link rel="stylesheet" href="css/style.css?v=3.0.40">
+<link rel="stylesheet" href="css/retro.css?v=3.0.40">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
@@ -44,9 +44,9 @@
                 <span id="total-score">0</span>
                 <div id="round-result" style="display: none;">
                     <span class="points">+0 очков</span>
+                    <span class="distance">0 м</span>
                     <span class="grade" id="round-grade"></span>
                     <span class="bonus" id="round-bonus" title=""></span>
-                    <span class="distance">0 м</span>
                 </div>
                 <span id="round-chip" title="Текущее фото / всего в турнире">РАУНД<span class="chip-nums">1/1</span></span>
                 <span id="x2-badge" class="x2-badge" style="display: none;" title="Вернисаж: очки удваиваются">×2</span>
@@ -114,8 +114,8 @@
                 <div id="photo-compass" class="photo-compass-container">
                     <span class="compass-label">Направление<br>съемки:</span>
                     <div class="compass-container">
-                        <div class="compass-circle">
-                            <div id="compass-arrow" class="compass-arrow"></div>
+                        <div class="compass-dial">
+                            <img id="compass-arrow" class="compass-needle" src="images/compass-needle-new.png" alt="">
                         </div>
                     </div>
                     <span class="compass-value" id="compass-direction">—</span>
@@ -314,12 +314,12 @@
         <h4>Опции: выбор региона</h4>
         <p>Если вы хотите искать фотографии только в ограниченной локации, вы можете обозначить ее. Нажмите на табло кнопку «Нарисовать область». Откроется специальное окно с картой. Здесь вы можете нарисовать полигон с максимум 16-ю точками в вершинах: курсор примет форму крестика. Кликайте вокруг выбранной области, описывая многоугольник. Последняя точка замыкает многоугольник. Поскольку количество вершин ограничено, постарайтесь примерно рассчитать их заранее. В случае неудачи начните заново, предварительно нажав кнопку «Очистить».</p>
         <p>После завершения выбора области нажмите на кнопку «Применить область» внизу. Дополнительное окно закроется и вы вернетесь в основной интерфейс игры. На основной карте нарисованная вами область будет очерчена пунктирным многоугольником.</p>
-        <p>Версия 3.0.39</p>
+        <p>Версия 3.0.40</p>
     </div>
 </div>
 
-<script src="js/turf.min.js?v=3.0.39"></script>
-<script src="js/districts.js?v=3.0.39"></script>
-<script src="js/main.js?v=3.0.39"></script>
+<script src="js/turf.min.js?v=3.0.40"></script>
+<script src="js/districts.js?v=3.0.40"></script>
+<script src="js/main.js?v=3.0.40"></script>
 </body>
 </html>

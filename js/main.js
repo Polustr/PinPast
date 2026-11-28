@@ -681,6 +681,7 @@ let fitTimer2 = 0;
 // через CSS zoom — как уменьшение масштаба браузера.
 // Ширина при этом остаётся прежней: zoom пересчитывает layout.
 let uiZoom = 1;
+let fitLockUntil = 0; // пока идёт наша же перестройка — ResizeObserver не дёргаем
 function fitUiScale() {
     const cont = document.querySelector('.container');
     if (!cont) return;
@@ -691,25 +692,21 @@ function fitUiScale() {
     const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
     const avail = window.innerHeight - pad - 2; // 2px запас от пиксельного округления (иначе 1px скролл)
     if (avail < 200) return;
-    // Зум не сбрасываем: сброс вызывает ResizeObserver и зацикливает фит.
-    // Текущую высоту переводим в layout-пиксели и корректируем коэффициент.
     const z = parseFloat(getComputedStyle(cont).zoom) || 1;
     const h = cont.getBoundingClientRect().height;
     if (!h) return;
-    let nz = z;
-    if (h > avail) {
-        nz = Math.max(0.65, z * (avail - 2) / h); // сжимаем с 2px запасом
-    } else if (z < 1 && avail - h > 12) {
-        // окно выросло — пробуем вернуть масштаб ближе к 1
-        const natural = h / z;
-        nz = Math.min(1, (avail - 6) / natural);
-        if (nz < z + 0.005) nz = z;
-    }
-    if (Math.abs(nz - z) > 0.001) {
-        cont.style.zoom = nz.toFixed(4);
-        cont.style.maxWidth = (1580 / nz).toFixed(1) + 'px'; // ширина не «худеет» вместе с зумом
-    }
+    // Масштаб считается сразу от натуральной (незумированной) высоты.
+    // Один расчёт — одно значение: итеративного подбора нет, дрожания нет.
+    const natural = h / z;
+    const nz = Math.max(0.65, Math.min(1, avail / natural));
+    const newH = natural * nz;
+    // мёртвая зона: сжимаем, только если не влезаем больше 2px;
+    // растягиваем, только если освободилось больше 12px
+    if (h - newH <= 2 && newH - h <= 12) { uiZoom = z; return; }
+    cont.style.zoom = nz.toFixed(3);
+    cont.style.maxWidth = (1580 / nz).toFixed(1) + 'px'; // ширина не «худеет» вместе с зумом
     uiZoom = nz;
+    fitLockUntil = Date.now() + 250;
 }
 
 function fitMapHeight() {
@@ -740,7 +737,7 @@ function fitLayout() {
     fitUiScale();
     fitMapHeight();
     const doc = document.documentElement;
-    if (doc.scrollHeight > window.innerHeight) {
+    if (doc.scrollHeight > window.innerHeight + 4) {
         const cont = document.querySelector('.container');
         if (!cont) return;
         const z = parseFloat(getComputedStyle(cont).zoom) || 1;
@@ -748,9 +745,10 @@ function fitLayout() {
         const over = doc.scrollHeight - window.innerHeight;
         if (h > over && z > 0.65) {
             const nk = Math.max(0.65, z * (h - over) / h);
-            cont.style.zoom = nk.toFixed(4);
+            cont.style.zoom = nk.toFixed(3);
             cont.style.maxWidth = (1580 / nk).toFixed(1) + 'px';
             uiZoom = nk;
+            fitLockUntil = Date.now() + 250;
             fitMapHeight();
         }
     }
@@ -1727,7 +1725,7 @@ function updateCompassDirection(direction) {
     const angles = [0, 45, 90, 135, 180, 225, 270, 315];
     const safeDirection = Math.max(1, Math.min(direction, 8));
     const angle = angles[safeDirection - 1] || 0;
-    if (arrow) { arrow.style.transition = 'transform 0.5s ease'; arrow.style.transform = `rotate(${angle}deg)`; }
+    if (arrow) { arrow.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`; }
     if (directionText) { directionText.textContent = directions[safeDirection - 1] || 'Неизвестно'; }
     console.log('Компас обновлён. Направление:', safeDirection, 'Угол:', angle);
 }
@@ -1933,7 +1931,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.39...');
+    console.log('PinPast загружена. Версия 3.0.40...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
@@ -2126,7 +2124,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // поздние изменения высоты: фото, строка результата, шрифты
     try {
         if (window.ResizeObserver) {
-            const ro = new ResizeObserver(function() { fitMapHeightSoon(); });
+            const ro = new ResizeObserver(function() {
+                if (Date.now() < fitLockUntil) { setTimeout(fitMapHeightSoon, 280); return; }
+                fitMapHeightSoon();
+            });
             const ps = document.querySelector('.photo-section');
             const ms = document.querySelector('.map-section');
             if (ps) ro.observe(ps);

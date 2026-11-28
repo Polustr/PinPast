@@ -263,8 +263,7 @@ body.theme-retro .photo-frame-inner::after {
 
 
 /* === РЕТРО: КОМПАС === */
-body.theme-retro .compass-circle {
-    background: linear-gradient(360deg, #000, #424242);
+body.theme-retro .compass-dial {
     border: 2px solid #14294f;
 }
 
