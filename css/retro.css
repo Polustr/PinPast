@@ -1,0 +1,748 @@
+/* ================================================== */
+/* PinPast RETRO — вторая тема интерфейса. */
+/* Все стили темы собраны в этом файле: он подключён после */
+/* style.css и перекрывает базовые правила. */
+/* ================================================== */
+
+
+
+
+/* ============================================== */
+/* === РЕТРО: ПЕРЕМЕННЫЕ И БАЗА === */
+/* ============================================== */
+
+/* Палитра темы: синий акцент, бумажные текстуры */
+body.theme-retro {
+    --retro-blue: #466291; /* основной синий темы */
+    --bg-main: #2c1e14;
+    --bg-card: #d7ccc8;
+    --bg-card-border: #3f5f9e;
+    --text: #14294f;
+    --text-muted: #3c5a94;
+    --accent: var(--retro-blue);
+    --accent-mute: #6b8cc4;
+    --accent2: #efebe9;
+    --accent-hover: #1e4da8;
+    --popup-bg: #d7ccc8e6;
+    --popup-link: var(--retro-blue);
+    --popup-link-hover: color-mix(in srgb, var(--retro-blue), black 30%);
+    --deeppurple-colour: #8e5c3a;
+    --elka-colour: #327801;
+}
+
+
+
+body.theme-retro {
+    background-image: url('../images/kholst-flux-2-max.jpg');
+    background-attachment: fixed;
+}
+
+
+
+/* === РЕТРО: КАРТА (рамка — в разделе «Рамка карты») === */
+body.theme-retro #map {
+    border: 15px solid #69737c;
+    border-radius: 12px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 5px 5px 15px rgba(0,0,0,0.5);
+}
+
+
+
+/* === РЕТРО: карточки === */
+body.theme-retro .header-section,
+body.theme-retro .photo-container,
+body.theme-retro .year-filter,
+body.theme-retro .modal-content {
+    background: linear-gradient(to bottom, #efebe9, #d7ccc8);
+    background-image: url('../images/karton-texture-2.jpg');
+    border: none;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+    color: #14294f;
+}
+
+
+
+body.theme-retro .photo-container {
+    background-image: url('../images/karton-texture-1.jpg');
+}
+
+
+
+body.theme-retro .year-filter {
+    box-shadow: none;
+    border: none;
+    background: transparent;
+}
+
+
+
+/* === РЕТРО: КОНТРОЛИ ИГРЫ === */
+body.theme-retro .ctrl-btn {
+    background: linear-gradient(to bottom, #a1887f, #8d6e63);
+    border: none;
+    color: #fffbee;
+    border-radius: 4px;
+    box-shadow: 0 2px 0 #4e342e, inset 0 1px 0 rgba(255,255,255,0.3);
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    padding: 3px 10px;
+    font-size: 0.82em;
+}
+
+
+body.theme-retro .ctrl-btn:hover {
+    background: linear-gradient(to bottom, #bcaaa4, #8d6e63);
+}
+
+
+body.theme-retro .ctrl-btn.active {
+    background: linear-gradient(to bottom, #b87333, #8d6e63);
+    color: #fff8e1;
+    box-shadow: 0 2px 0 #5d4037, inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+
+body.theme-retro .control-label {
+    color: #4e342e;
+}
+
+
+body.theme-retro .progress-bar {
+    background: #9db6dd;
+}
+
+
+body.theme-retro .progress-fill {
+    background: linear-gradient(90deg, var(--retro-blue), #6b8cc4);
+}
+
+
+body.theme-retro .progress-text {
+    color: #4e342e;
+}
+
+
+body.theme-retro #round-bonus {
+    color: #b45309;
+}
+
+
+body.theme-retro .tournament-modal h3 {
+    color: #14294f;
+}
+
+
+body.theme-retro .tournament-modal .grade {
+    color: #14294f;
+}
+
+
+body.theme-retro .result-details span {
+    color: var(--retro-blue);
+}
+
+
+
+body.theme-retro h1 { color: #ffffff; text-shadow: none; }
+
+
+body.theme-retro .subtitle { color: #a9c3f2; }
+
+
+
+/* === РЕТРО: КНОПКИ — материальный коричневый стиль, БЕЗ обводок === */
+body.theme-retro button,
+body.theme-retro .header-buttons button,
+body.theme-retro .modal-btn,
+body.theme-retro .modal-btn-small,
+body.theme-retro .district-action-btn,
+body.theme-retro .district-selector-btn {
+    background: linear-gradient(to bottom, #a1887f, #8d6e63);
+    border: none;
+    color: #fffbee;
+    border-radius: 4px;
+    box-shadow: 0 4px 0 #4e342e, inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.2);
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+    font-family: var(--font-main);
+}
+
+
+body.theme-retro button:hover {
+    background: linear-gradient(to bottom, #bcaaa4, #8d6e63);
+    top: 2px;
+    box-shadow: 0 2px 0 #4e342e, inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+
+body.theme-retro button:active {
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+    top: 4px;
+}
+
+
+
+/* === РЕТРО: ФОТО РАМКА === */
+body.theme-retro .photo-frame-outer {
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    transform: rotate(-1deg);
+    transition: transform 0.3s ease;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+
+body.theme-retro .photo-frame-outer:hover {
+    transform: rotate(0deg) scale(1.02);
+}
+
+
+body.theme-retro #current-photo {
+    border: none;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+}
+
+
+body.theme-retro .photo-frame-inner {
+    position: relative;
+    z-index: 2;
+    display: block;
+}
+
+
+
+/* Рамки (верх/низ/лево/право) */
+body.theme-retro .photo-frame-outer::before {
+    content: '';
+    position: absolute;
+    top: -6px; left: -6px; right: -6px;
+    height: 12px;
+    background-image: url('../images/photoframe-top.png');
+    background-repeat: repeat-x;
+    z-index: 10;
+    pointer-events: none;
+}
+
+
+body.theme-retro .photo-frame-outer::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; left: -6px; right: -6px;
+    height: 12px;
+    background-image: url('../images/photoframe-bottom.png');
+    background-repeat: repeat-x;
+    z-index: 10;
+    pointer-events: none;
+}
+
+
+body.theme-retro .photo-frame-inner::before {
+    content: '';
+    position: absolute;
+    top: -6px; bottom: -6px; left: -6px;
+    width: 12px;
+    background-image: url('../images/photoframe-left.png');
+    background-repeat: repeat-y;
+    z-index: 11;
+    pointer-events: none;
+}
+
+
+body.theme-retro .photo-frame-inner::after {
+    content: '';
+    position: absolute;
+    top: -6px; bottom: -6px; right: -6px;
+    width: 12px;
+    background-image: url('../images/photoframe-right.png');
+    background-repeat: repeat-y;
+    z-index: 11;
+    pointer-events: none;
+}
+
+
+
+/* === РЕТРО: КОМПАС === */
+body.theme-retro .compass-circle {
+    background: linear-gradient(360deg, #000, #424242);
+    border: 2px solid #14294f;
+}
+
+
+
+/* === РЕТРО: ТУМБЛЕР === */
+body.theme-retro .theme-switch-container { filter: none; }
+
+
+body.theme-retro .tumbler-slider { background-color: #efebe9; border: 2px solid var(--retro-blue); box-shadow: none; }
+
+
+body.theme-retro .tumbler-slider:before { background-color: #6b8cc4; }
+
+
+body.theme-retro input:checked + .tumbler-slider { background-color: rgba(22, 87, 191, 0.2); border-color: var(--retro-blue); }
+
+
+body.theme-retro input:checked + .tumbler-slider:before { background-color: var(--retro-blue); }
+
+
+body.theme-retro #loading { color: #14294f; text-shadow: none; }
+
+
+
+
+
+/* === РЕТРО: модалка рисования === */
+body.theme-retro .draw-modal-content {
+    width: 95%;
+    max-width: 1200px;
+    height: 90vh;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(to bottom, #efebe9, #d7ccc8);
+    background-image: url('../images/karton-texture-2.jpg');
+    border: none;
+    border-radius: 16px;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+    color: #14294f;
+}
+
+
+body.theme-retro #draw-map {
+    border: 2px solid var(--retro-blue);
+    background: #d7ccc8;
+}
+
+
+
+/* === РЕТРО: выпадайка стиля карт === */
+body.theme-retro #map-style-select {
+    background-color: var(--retro-blue);
+    color: #ffffff;
+    border: 1px solid var(--retro-blue);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    font-family: var(--font-main);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 0l5 7 5-7' stroke='%236f9bff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px 8px;
+    background-origin: padding-box;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+
+body.theme-retro #map-style-select:hover {
+    background-color: var(--retro-blue);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 0l5 7 5-7' stroke='%23ffffff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px 8px;
+}
+
+
+body.theme-retro #map-style-select option {
+    background: var(--retro-blue);
+    color: #ffffff;
+}
+
+
+
+/* ========================================== */
+/* === РЕТРО: ТИПОГРАФИКА И ЦВЕТА === */
+/* ========================================== */
+
+/* Заголовок: одна строка, белый, без теней */
+body.theme-retro h1 {
+    color: #ffffff !important;
+    text-shadow: none !important;
+    white-space: nowrap !important;
+}
+
+
+
+/* Годы: синие, крупнее */
+body.theme-retro .year-value {
+    color: var(--retro-blue) !important;
+    font-size: 1.3em !important;
+    font-weight: bold !important;
+}
+
+
+
+/* Общий счёт: синий */
+body.theme-retro #total-score {
+    color: var(--retro-blue) !important;
+}
+
+
+
+/* Попытки и раунды: тёмно-синие, жирные */
+body.theme-retro .control-label {
+    font-weight: bold !important;
+    color: #14294f !important;
+}
+
+
+
+/* Подсказки под картой: белый Kelly Slab, без курсива, крупнее */
+body.theme-retro .hint,
+body.theme-retro .hint-double {
+    color: #ffffff !important;
+    font-family: var(--font-main) !important;
+    font-size: 1.15em !important;
+    font-style: normal !important;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9) !important; /* для читаемости на фоне карты */
+}
+
+
+
+/* Компас: тёмно-синие надписи на светлом картоне */
+body.theme-retro .compass-label,
+body.theme-retro .compass-value {
+    color: #14294f !important;
+    text-shadow: none !important;
+}
+
+
+
+/* Карта, фото и верхнее табло: без скруглений */
+body.theme-retro .header-section,
+body.theme-retro .photo-container,
+body.theme-retro #map {
+    border-radius: 0 !important;
+}
+
+
+
+/* Рамка карты: край старой бумаги, стопка выступает вправо-вниз */
+body.theme-retro #map {
+    border: 12px solid #c2a878 !important;
+    border-radius: 8px 14px 10px 16px !important;
+    box-shadow: 7px 9px 0 #a0854f,
+                13px 16px 0 #8f7340,
+                20px 26px 32px rgba(0,0,0,0.55) !important;
+}
+
+
+body.theme-retro .sound-label { color: #14294f !important; }
+
+
+body.theme-retro .sound-icon::before { border-right-color: #14294f !important; }
+
+
+body.theme-retro .sound-icon.muted::before { border-right-color: #6b8cc4 !important; }
+
+
+body.theme-retro .sound-icon.muted::after { background: #6b8cc4 !important; }
+
+
+body.theme-retro .info-small-btn {
+    border-color: var(--retro-blue) !important;
+    color: var(--retro-blue) !important;
+}
+
+
+body.theme-retro .info-small-btn:hover {
+    background: rgba(22, 87, 191, 0.12) !important;
+}
+
+
+body.theme-retro .rules-modal-content {
+    background: linear-gradient(to bottom, #efebe9, #d7ccc8) !important;
+    background-image: url('../images/karton-texture-2.jpg') !important;
+    border: none !important;
+    color: #14294f !important;
+}
+
+
+body.theme-retro .rules-modal-content h3,
+body.theme-retro .rules-modal-content h4 {
+    color: var(--retro-blue) !important;
+}
+
+
+body.theme-retro .rules-modal-content p,
+body.theme-retro .rules-modal-content li {
+    color: #14294f !important;
+}
+
+
+body.theme-retro .rules-close { color: var(--retro-blue) !important; }
+
+
+body.theme-retro .rules-close:hover { color: color-mix(in srgb, var(--retro-blue), black 30%) !important; }
+
+
+
+/* Ретро: новые элементы */
+body.theme-retro #round-chip { color: #1a0e08 !important; border-color: #1a0e08 !important; background: transparent !important; }
+
+
+body.theme-retro .score-label { color: #1a0e08 !important; }
+
+
+body.theme-retro .about-header-link { color: #1a0e08 !important; }
+
+
+body.theme-retro .photo-meta-bar { background: transparent !important; border: none !important; }
+
+
+body.theme-retro .meta-year { color: #1a0e08 !important; }
+
+
+body.theme-retro .brand-logo { filter: none; }
+
+
+body.theme-retro .hint-modal-content {
+    background: linear-gradient(to bottom, #efebe9, #d7ccc8) !important;
+    border: none !important;
+    color: #1a0e08 !important;
+}
+
+
+body.theme-retro .hint-count, body.theme-retro .hint-loading, body.theme-retro .hint-empty { color: var(--retro-blue) !important; }
+
+
+body.theme-retro .hint-meta { color: #14294f !important; }
+
+/* ================================================== */
+/* Сложенная карта, охра, рукописный шрифт */
+/* ================================================== */
+
+/* Рукописный шрифт второй темы (читаемый, с кириллицей) */
+body.theme-retro {
+    --font-main: 'Caveat', 'Manrope', cursive;
+}
+
+/* Рамка карты — в разделе «Рамка карты» выше */
+
+/* Селект стиля карты — та же охра, тёмно-синий текст */
+body.theme-retro #map-style-select {
+    background-color: #c2a878;
+    color: #14294f;
+    border: 1px solid #8f7340;
+}
+body.theme-retro #map-style-select:hover {
+    background-color: #cdb382;
+}
+body.theme-retro #map-style-select option {
+    background: #c2a878;
+    color: #14294f;
+}
+
+/* Убрать тёмную рамку блока под фотографией */
+body.theme-retro .photo-meta-bar {
+    border: none;
+    background: transparent;
+}
+
+/* Все надписи под картой — строго по центру */
+body.theme-retro .hint,
+body.theme-retro .hint-double {
+    text-align: center;
+}
+
+/* ================================================== */
+/* Крупная типографика и контролы */
+/* ================================================== */
+
+body.theme-retro .score-label { font-size: 1em; }
+body.theme-retro #total-score { font-size: 1.5em; }
+body.theme-retro #round-chip { font-size: 0.95em; }
+body.theme-retro .control-label { font-size: 0.95em; }
+body.theme-retro .ctrl-btn { font-size: 1em; }
+body.theme-retro .year-value { font-size: 1.5em !important; }
+body.theme-retro .meta-year { font-size: 1.2em; }
+body.theme-retro .compass-label,
+body.theme-retro .compass-value { font-size: 1.1em; }
+body.theme-retro .meta-year-num { font-size: 1.7em; font-weight: 700; }
+
+/* «Фото рядом» на текстуре */
+body.theme-retro .hint-link {
+    background-image: url('../images/karton-texture-2.jpg');
+    background-size: cover;
+    color: #14294f;
+    border-color: #14294f;
+}
+body.theme-retro .hint-link:hover { background: rgba(255, 255, 255, 0.12); }
+body.theme-retro .modal-content h3 { font-size: 2em; }
+body.theme-retro .belt-btn { font-size: 1.1em; }
+body.theme-retro .hint-belts-title { font-size: 1.2em; }
+body.theme-retro .hint-meta, body.theme-retro .hint-dist { font-size: 1.4em !important; line-height: 1.3; }
+body.theme-retro .controls button { font-size: 1em; }
+body.theme-retro .about-header-link { font-size: 1em; }
+
+/* Тень под картой — в разделе «Рамка карты» (!important) */
+
+/* Тумблеры без синего: коричневые */
+body.theme-retro .tumbler-slider { background-color: #efebe9; border: 2px solid #14294f; box-shadow: none; }
+body.theme-retro .tumbler-slider:before { background-color: #14294f; }
+body.theme-retro input:checked + .tumbler-slider { background-color: rgba(22, 87, 191, 0.18); border-color: var(--retro-blue); }
+body.theme-retro input:checked + .tumbler-slider:before { background-color: var(--retro-blue); }
+
+/* Селект карты: Caveat, 1.1em */
+body.theme-retro #map-style-select,
+body.theme-retro #map-style-select option {
+    font-family: 'Caveat', cursive;
+    font-size: 1.1em;
+}
+
+/* Окно рисования: крупнее, кроме заголовка */
+body.theme-retro #points-count { font-size: 1.6em; }
+body.theme-retro .draw-hint { font-size: 1.5em; }
+body.theme-retro .draw-modal-content .modal-btn,
+body.theme-retro .draw-modal-content .modal-btn-small { text-transform: uppercase; font-size: 1.4em; }
+
+/* ================================================== */
+/* Кнопки и шрифты ретро-темы */
+/* ================================================== */
+
+/* Все кнопки — синие var(--retro-blue); при наведении темнее */
+body.theme-retro button {
+    background: var(--retro-blue) !important;
+    border-color: var(--retro-blue) !important;
+    color: #fff !important;
+    text-shadow: none !important;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--retro-blue), black 30%) !important;
+}
+body.theme-retro button:not(:disabled):hover {
+    background: color-mix(in srgb, var(--retro-blue), black 30%) !important;
+    border-color: color-mix(in srgb, var(--retro-blue), black 30%) !important;
+}
+/* Активное (выбранное) состояние — ещё темнее, видно всегда */
+body.theme-retro .ctrl-btn.active,
+body.theme-retro button.active {
+    background: color-mix(in srgb, var(--retro-blue), black 45%) !important;
+    border-color: color-mix(in srgb, var(--retro-blue), black 45%) !important;
+    color: #fff !important;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.45) !important;
+}
+body.theme-retro button:disabled {
+    background: #9db6dd !important;
+    border-color: #9db6dd !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+
+/* Ползунок лет: круглые бегунки без обводок */
+body.theme-retro .year-dual input[type="range"]::-webkit-slider-thumb {
+    border: none;
+    background: #efebe9;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(20, 41, 79, 0.55);
+    cursor: pointer;
+}
+body.theme-retro .year-dual input[type="range"]::-moz-range-thumb {
+    border: none;
+    background: #efebe9;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(20, 41, 79, 0.55);
+    cursor: pointer;
+}
+
+/* Подписи модалки подсказок крупнее, интервал tighter */
+body.theme-retro .hint-meta, body.theme-retro .hint-dist { font-size: 1.4em !important; line-height: 1.3; }
+
+/* Сообщения под картой: крупно + оторвать от карты */
+body.theme-retro .hint,
+body.theme-retro .hint-double {
+    font-size: 1.2em !important;
+    margin-top: 25px;
+    text-align: center;
+}
+
+/* Все шрифты не меньше 1.4em, включая низ под фото */
+body.theme-retro .score-label { font-size: 1.4em; }
+body.theme-retro .control-label { font-size: 0.9em; }
+body.theme-retro .ctrl-btn { font-size: 1em; }
+body.theme-retro #round-chip { font-size: 1.4em; }
+body.theme-retro .meta-year { font-size: 1.4em; }
+body.theme-retro .compass-label,
+body.theme-retro .compass-value { font-size: 1.4em; }
+body.theme-retro .hint-link { font-size: 1em; }
+body.theme-retro .compass-label { font-size: 1em; }
+body.theme-retro .about-header-link { font-size: 0.7em; color: #fff !important; border: 1px solid #fff; border-radius: 999px; padding: 6px 18px; margin-left: 16px; margin-right: 20px; }
+body.theme-retro .about-header-link:hover { background: rgba(255, 255, 255, 0.12); }
+body.theme-retro #round-result .points,
+body.theme-retro #round-result .distance,
+body.theme-retro #round-grade,
+body.theme-retro #round-bonus { font-size: 1.4em; }
+body.theme-retro .belt-btn { font-size: 1.4em; }
+body.theme-retro .hint-belts-title { font-size: 1.4em; }
+body.theme-retro .result-details p { font-size: 1.4em; }
+body.theme-retro .result-message { font-size: 1.4em; }
+body.theme-retro .grade-description { font-size: 1.4em; }
+body.theme-retro #round-grade { color: #ffffff !important; }
+body.theme-retro .hint-free-note { font-size: 1.4em; }
+
+/* Кнопки окна рисования: крупнее */
+body.theme-retro .draw-modal-content .modal-btn,
+body.theme-retro .draw-modal-content .modal-btn-small { font-size: 1.2em; }
+
+/* Подложки карты — светлая охра */
+body.theme-retro #map {
+	border: 12px solid #e9e0d0 !important;
+	border-radius: 8px 14px 10px 16px !important;
+	box-shadow: 7px 9px 0 #c9bfae, 13px 16px 0 #ada18b, 20px 26px 32px rgba(0,0,0,0.55) !important;}
+
+/* Окно «Об игре»: крупнее (только ретро) */
+body.theme-retro #about-modal .rules-modal-content { font-size: 1.5em; }
+
+/* Под рамой картины фигурную рамку скрываем */
+body.theme-retro .photo-frame-inner.vernisazh-frame::before,
+body.theme-retro .photo-frame-inner.vernisazh-frame::after,
+body.theme-retro .photo-frame-outer:has(.vernisazh-frame)::before,
+body.theme-retro .photo-frame-outer:has(.vernisazh-frame)::after {
+    display: none;
+}
+
+/* Пара «Фото/Картины»: выпуклые синие, активная вдавлена */
+
+/* Капс для ключевых надписей и их значений */
+body.theme-retro .about-header-link,
+body.theme-retro .hint-link,
+body.theme-retro .meta-year,
+body.theme-retro .compass-label,
+body.theme-retro .compass-value { text-transform: uppercase; }
+body.theme-retro .compass-value { font-size: 1.4em; }
+
+/* Попап ответа: единый читаемый шрифт */
+body.theme-retro .leaflet-popup-content,
+body.theme-retro .leaflet-popup-content b,
+body.theme-retro .leaflet-popup-content a,
+body.theme-retro .leaflet-popup-content .copy-coords-btn {
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 15px !important;
+}
+
+/* Белые надписи поверх фото и карты, плотная плоская тень */
+body.theme-retro #loading {
+    color: #ffffff !important;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9) !important;
+}
+body.theme-retro .hint,
+body.theme-retro .hint-double {
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9) !important;
+}
+
+/* Скругление 8px; фото в серой раме, шапка без бордера */
+body.theme-retro .header-section,
+body.theme-retro .photo-container {
+    border-radius: 8px !important;
+}
+body.theme-retro .header-section {
+    border: none !important;
+}
+body.theme-retro .photo-container {
+    border: 10px #818f9d solid !important;
+}
+
+/* Полоса лет: без синей подложки */
+body.theme-retro .year-dual {
+    background-color: transparent !important;
+}
