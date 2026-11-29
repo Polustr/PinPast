@@ -1931,7 +1931,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.40...');
+    console.log('PinPast загружена. Версия 3.0.41...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');

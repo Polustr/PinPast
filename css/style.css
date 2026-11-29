@@ -43,7 +43,7 @@ body {
 
 /* Фон современной темы (ретро — в retro.css) */
 body:not(.theme-retro) {
-    background-image: url('../images/pinpast-bg-1.webp?v=3.0.40');
+    background-image: url('../images/pinpast-bg-1.webp?v=3.0.41');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -1308,3 +1308,131 @@ body:not(.theme-retro) #round-result .distance {
     letter-spacing: -0.01em;
 }
 body:not(.theme-retro) #x2-badge { font-size: 1.05em; }
+
+/* ============================================================ */
+/* === 3.0.41: ОБВОДКИ, СТРОКА СЧЁТА, МОБИЛЬНАЯ ВЁРСТКА ======== */
+/* ============================================================ */
+
+/* --- Обводки --- */
+body:not(.theme-retro) .ctrl-btn { border-width: 2px; }
+body:not(.theme-retro) #round-chip { border-width: 2px; }
+body:not(.theme-retro) #new-round,
+body:not(.theme-retro) #btn-draw-area { border-width: 2px; }
+body:not(.theme-retro) .about-header-link { font-size: 1.1em; border-width: 3px; }
+
+/* «Фото рядом»: зелёные надпись и обводка, пока подсказка доступна */
+body:not(.theme-retro) .hint-link { border: 2px solid var(--color-green); color: var(--color-green); }
+body:not(.theme-retro) .hint-link:hover { background: rgba(15, 220, 170, 0.12); }
+body:not(.theme-retro) .hint-link.disabled { color: #d6dee7; border-color: rgba(214, 222, 231, 0.55); }
+
+/* --- Тумблеры: рамка толще, кружок строго по центру --- */
+body:not(.theme-retro) .tumbler-switch { width: 52px; height: 26px; }
+body:not(.theme-retro) .tumbler-slider { box-sizing: border-box; border-width: 3px; }
+body:not(.theme-retro) .tumbler-slider:before {
+    width: 16px; height: 16px; left: 2px; bottom: 2px;
+}
+body:not(.theme-retro) input:checked + .tumbler-slider:before { transform: translateX(26px); }
+
+/* --- Строка счёта: всё по вертикальному центру --- */
+body:not(.theme-retro) #score-container { align-items: center; }
+body:not(.theme-retro) #score-container > * { line-height: 1; }
+body:not(.theme-retro) #round-result { align-items: center; }
+
+/* Очки раунда и оценка — индексом над метрами */
+body:not(.theme-retro) #round-result .points,
+body:not(.theme-retro) #round-grade {
+    align-self: flex-start;
+    font-size: clamp(14px, 2.5cqw, 18px);
+    line-height: 1;
+    color: var(--color-green);
+    padding-top: 0.15em;
+    margin: 0;
+}
+
+/* Метры — как счёт: тот же размер и тот же градиент */
+body:not(.theme-retro) #round-result .distance {
+    font-size: clamp(30px, 7.34cqw, 53px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: #0fdcaa;
+    background-image: linear-gradient(135deg, #01a9fd 0%, #0fdcaa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* --- Нижняя плашка фото: без рамки, сверху разделитель --- */
+body:not(.theme-retro) .photo-meta-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    border: none;
+    position: relative;
+}
+body:not(.theme-retro) .photo-meta-bar .meta-year { justify-self: start; }
+body:not(.theme-retro) .photo-meta-bar .hint-link { justify-self: end; }
+
+/* Компас стоит мёртво по центру плашки: подписи вынесены из потока */
+body:not(.theme-retro) .photo-meta-bar .photo-compass-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    justify-self: center;
+}
+body:not(.theme-retro) .photo-meta-bar .compass-label {
+    position: absolute;
+    right: 100%;
+    margin-right: 10px;
+    text-align: right;
+}
+body:not(.theme-retro) .photo-meta-bar .compass-value {
+    position: absolute;
+    left: 100%;
+    margin-left: 10px;
+    text-align: left;
+}
+body:not(.theme-retro) .photo-meta-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12px;
+    right: 12px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(46, 148, 166, 0), #2e94a6 10%, #2e94a6 90%, rgba(46, 148, 166, 0));
+}
+
+/* --- Окно рисования: фон как у страницы --- */
+body:not(.theme-retro) .draw-modal-content {
+    background-image: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.6)), url('../images/pinpast-bg-1.webp?v=3.0.41');
+    background-size: cover;
+    background-position: center;
+}
+
+/* --- Узкий экран --- */
+@media (max-width: 760px) {
+    body:not(.theme-retro) { padding: 10px; }
+    body:not(.theme-retro) .header-section { padding: 14px 12px; border-width: 3px; }
+    body:not(.theme-retro) .header-top { flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    body:not(.theme-retro) .brand-logo { height: 52px; }
+    body:not(.theme-retro) .header-toggles { transform: none; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    body:not(.theme-retro) .about-header-link { margin: 0; font-size: 0.9em; }
+
+    body:not(.theme-retro) #score-container { gap: 12px; }
+    body:not(.theme-retro) .score-divider { width: 70%; margin: 12px auto 16px; }
+
+    body:not(.theme-retro) .game-controls { display: block; padding: 0; margin: 0 0 16px; }
+    body:not(.theme-retro) .track-ghost { display: none; }
+    body:not(.theme-retro) .cg-inner { font-size: 12px; gap: 14px; }
+    body:not(.theme-retro) .cg-row { flex-wrap: wrap; justify-content: center; gap: 10px 16px; }
+    body:not(.theme-retro) .cg-row > .control-group { flex: 0 1 auto; }
+
+    body:not(.theme-retro) .photo-meta-bar { margin: 10px 6px 6px; padding: 8px 10px; }
+    body:not(.theme-retro) .hint-link { padding: 6px 12px; font-size: 0.9em; }
+
+    body:not(.theme-retro) .draw-modal-content { height: 92vh; overflow: auto; }
+    body:not(.theme-retro) #draw-map { min-height: 200px; }
+    body:not(.theme-retro) .draw-controls { flex-wrap: wrap; gap: 8px; }
+}
