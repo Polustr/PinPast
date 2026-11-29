@@ -1406,16 +1406,18 @@ body:not(.theme-retro) .photo-meta-bar::before {
 
 /* --- Окно рисования: фон как у страницы --- */
 body:not(.theme-retro) .draw-modal-content {
-    background-image: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.6)), url('../images/pinpast-bg-1.webp?v=3.0.41');
+    background-color: #0f172a;
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.41');
     background-size: cover;
-    background-position: center;
+    background-position: center top;
+    background-attachment: fixed;
 }
 
 /* --- Узкий экран --- */
 @media (max-width: 760px) {
     body:not(.theme-retro) { padding: 10px; }
     body:not(.theme-retro) .header-section { padding: 14px 12px; border-width: 3px; }
-    body:not(.theme-retro) .header-top { flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+    body:not(.theme-retro) .header-top { flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     body:not(.theme-retro) .brand-logo { height: 52px; }
     body:not(.theme-retro) .header-toggles { transform: none; flex-wrap: wrap; justify-content: center; gap: 10px; }
     body:not(.theme-retro) .about-header-link { margin: 0; font-size: 0.9em; }
