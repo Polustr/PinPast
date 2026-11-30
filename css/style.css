@@ -43,7 +43,7 @@ body {
 
 /* Фон современной темы (ретро — в retro.css) */
 body:not(.theme-retro) {
-    background-image: url('../images/pinpast-bg-1.webp?v=3.0.41');
+    background-image: url('../images/pinpast-bg-1.webp?v=3.0.42');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -980,6 +980,7 @@ input:checked + .tumbler-slider:before { transform: translateX(26px); background
 }
 .hint-link:hover { background: rgba(255, 255, 255, 0.1); }
 .hint-link.disabled { opacity: 0.4; cursor: default; }
+.hint-ico { display: none; }
 
 /* Кнопки под картой и контролы — акцентный контур, капс */
 .controls button, .header-buttons button {
@@ -1310,7 +1311,7 @@ body:not(.theme-retro) #round-result .distance {
 body:not(.theme-retro) #x2-badge { font-size: 1.05em; }
 
 /* ============================================================ */
-/* === 3.0.41: ОБВОДКИ, СТРОКА СЧЁТА, МОБИЛЬНАЯ ВЁРСТКА ======== */
+/* === 3.0.42: ОБВОДКИ, СТРОКА СЧЁТА, МОБИЛЬНАЯ ВЁРСТКА ======== */
 /* ============================================================ */
 
 /* --- Обводки --- */
@@ -1407,7 +1408,7 @@ body:not(.theme-retro) .photo-meta-bar::before {
 /* --- Окно рисования: фон как у страницы --- */
 body:not(.theme-retro) .draw-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.41');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.42');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
@@ -1416,11 +1417,32 @@ body:not(.theme-retro) .draw-modal-content {
 /* --- Правила: та же подложка, иначе текст читается сквозь игру --- */
 body:not(.theme-retro) .rules-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.41');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.42');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
 }
+
+/* --- INFO на карте: попап открывается по кнопке, а не сам --- */
+.map-info-btn {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    color: #22d3ee;
+    border: 2px solid #22d3ee;
+    border-radius: 8px;
+    font-family: var(--font-main);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.map-info-btn:hover { background: rgba(34, 211, 238, 0.15); }
 
 /* --- Узкий экран --- */
 @media (max-width: 760px) {
@@ -1436,12 +1458,25 @@ body:not(.theme-retro) .rules-modal-content {
 
     body:not(.theme-retro) .game-controls { display: block; padding: 0; margin: 0 0 16px; }
     body:not(.theme-retro) .track-ghost { display: none; }
-    body:not(.theme-retro) .cg-inner { font-size: 12px; gap: 14px; }
-    body:not(.theme-retro) .cg-row { flex-wrap: wrap; justify-content: center; gap: 10px 16px; }
-    body:not(.theme-retro) .cg-row > .control-group { flex: 0 1 auto; }
+    /* три ряда крупных кнопок: Уровень / Режим / Раунды */
+    body:not(.theme-retro) .cg-inner { font-size: 14px; gap: 10px; }
+    body:not(.theme-retro) .cg-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    body:not(.theme-retro) .cg-row > .control-group,
+    body:not(.theme-retro) .cg-rounds { flex: 0 0 auto; justify-content: center; }
+    body:not(.theme-retro) .control-label { font-size: 0.9em; }
+    body:not(.theme-retro) .ctrl-btn { padding: 0.55em 1.3em; font-size: 1em; }
 
     body:not(.theme-retro) .photo-meta-bar { margin: 10px 6px 6px; padding: 8px 10px; }
-    body:not(.theme-retro) .hint-link { padding: 6px 12px; font-size: 0.9em; }
+    /* на узком экране подсказка — только значок «?», чтобы не наезжать на компас */
+    body:not(.theme-retro) .hint-link {
+        width: 40px; height: 40px; padding: 0;
+        display: flex; align-items: center; justify-content: center;
+    }
+    body:not(.theme-retro) .hint-text {
+        position: absolute; width: 1px; height: 1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    body:not(.theme-retro) .hint-ico { display: block; font-size: 1.2em; line-height: 1; }
 
     body:not(.theme-retro) .draw-modal-content { height: 92vh; overflow: auto; }
     body:not(.theme-retro) #draw-map { min-height: 200px; }

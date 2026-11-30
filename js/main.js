@@ -130,6 +130,7 @@ let currentPhoto = null;
 let map = null;
 let score = 0;
 let correctMarker = null;
+let mapInfoCtrl = null;
 let playerMarker = null;
 let photoModal = null;
 let minYearInput = null;
@@ -703,6 +704,8 @@ function fitUiScale() {
     // мёртвая зона: сжимаем, только если не влезаем больше 2px;
     // растягиваем, только если освободилось больше 12px
     if (h - newH <= 2 && newH - h <= 12) { uiZoom = z; return; }
+    // масштаб уже практически тот же — не трогаем вёрстку
+    if (Math.abs(nz - z) < 0.005) { uiZoom = z; return; }
     cont.style.zoom = nz.toFixed(3);
     cont.style.maxWidth = (1580 / nz).toFixed(1) + 'px'; // ширина не «худеет» вместе с зумом
     uiZoom = nz;
@@ -726,37 +729,38 @@ function fitMapHeight() {
     const extra = z < 0.995 ? 0 : FIT_EXTRA_PX;
     const cap = (window.innerHeight - 40) / z - others - extra; // 40 = паддинги body (вне зума)
     const h = Math.max(FIT_MIN_PX, Math.min(target, cap));
-    mapEl.style.height = Math.round(h) + 'px';
+    const rounded = Math.round(h);
+    // та же высота — не трогаем карту, иначе ResizeObserver заводит качели
+    const cur = parseFloat(mapEl.style.height) || 0;
+    if (Math.abs(rounded - cur) < 2) return;
+    mapEl.style.height = rounded + 'px';
     if (typeof map !== 'undefined' && map && map.invalidateSize) { try { map.invalidateSize(); } catch(e){} }
 }
 // Два прохода «масштаб → карта»: карта может оказаться выше левой колонки
-// и сама диктовать высоту контейнера; затем проверка остатка.
+// и сама диктовать высоту контейнера.
+// Доборного сжатия по scrollHeight здесь нет: оно спорило с fitUiScale
+// (сжали → масштаб вернул рост → снова скролл) и на телефонах уменьшало
+// всю вёрстку до минимума.
 function fitLayout() {
     fitUiScale();
     fitMapHeight();
     fitUiScale();
     fitMapHeight();
-    const doc = document.documentElement;
-    if (doc.scrollHeight > window.innerHeight + 4) {
-        const cont = document.querySelector('.container');
-        if (!cont) return;
-        const z = parseFloat(getComputedStyle(cont).zoom) || 1;
-        const h = cont.getBoundingClientRect().height;
-        const over = doc.scrollHeight - window.innerHeight;
-        if (h > over && z > 0.65) {
-            const nk = Math.max(0.65, z * (h - over) / h);
-            cont.style.zoom = nk.toFixed(3);
-            cont.style.maxWidth = (1580 / nk).toFixed(1) + 'px';
-            uiZoom = nk;
-            fitLockUntil = Date.now() + 250;
-            fitMapHeight();
-        }
-    }
 }
 // setTimeout, а не rAF: rAF душится в фоне.
 function fitMapHeightSoon() {
     clearTimeout(fitTimer2);
     fitTimer2 = setTimeout(fitLayout, 30);
+}
+
+// Только высота карты. Масштаб здесь не трогаем: ResizeObserver видит
+// и наши собственные изменения, и совместный пересчёт уходит в качели.
+function fitMapOnlySoon() {
+    clearTimeout(fitTimer2);
+    fitTimer2 = setTimeout(function() {
+        if (Date.now() < fitLockUntil) return;
+        fitMapHeight();
+    }, 30);
 }
 
 // === ФОТО-ПОДСКАЗКИ (макс. 3 по очереди, −50 очков каждая) ===
@@ -1428,6 +1432,33 @@ function resetTournament() {
     updateRoundChip(0, roundCount);
 }
 
+// === ИНФО О ФОТО НА КАРТЕ (узкие экраны) ===
+// Попап сам не открывается: вместо него — квадратная кнопка INFO.
+function showMapInfoButton() {
+    if (!map || mapInfoCtrl) return;
+    const ctrl = L.control({ position: 'bottomright' });
+    ctrl.onAdd = function() {
+        const box = L.DomUtil.create('div', 'map-info-ctrl');
+        const btn = L.DomUtil.create('button', 'map-info-btn', box);
+        btn.type = 'button';
+        btn.textContent = 'INFO';
+        btn.title = 'Информация о фото';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.disableScrollPropagation(box);
+        btn.addEventListener('click', function() {
+            if (correctMarker) correctMarker.openPopup();
+        });
+        return box;
+    };
+    ctrl.addTo(map);
+    mapInfoCtrl = ctrl;
+}
+
+function hideMapInfoButton() {
+    if (mapInfoCtrl && map) map.removeControl(mapInfoCtrl);
+    mapInfoCtrl = null;
+}
+
 // === ПОКАЗ ОТВЕТА ===
 function showAnswer() {
     if (!currentPhoto) return;
@@ -1453,7 +1484,12 @@ function showAnswer() {
                 <button class="copy-coords-btn" onclick="copyCoordinates(${lat}, ${lon})">📋 Копировать координаты</button>
             </div>
         </div>
-    `, { maxWidth: 300 }).openPopup();
+    `, { maxWidth: 300 });
+    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
+        showMapInfoButton();
+    } else {
+        correctMarker.openPopup();
+    }
 }
 
 // === НОВЫЙ РАУНД ===
@@ -1574,6 +1610,7 @@ async function startRound() {
         document.getElementById('current-photo').onclick = function() { openPhotoModal(this.src); };
         
         // Очистка карты
+        hideMapInfoButton();
         if (map.hasLayer(correctMarker)) map.removeLayer(correctMarker);
         if (map.hasLayer(playerMarker)) map.removeLayer(playerMarker);
         districtBoundaries.forEach(boundary => { if (map.hasLayer(boundary)) map.removeLayer(boundary); });
@@ -1931,7 +1968,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.41...');
+    console.log('PinPast загружена. Версия 3.0.42...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
@@ -2125,8 +2162,8 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         if (window.ResizeObserver) {
             const ro = new ResizeObserver(function() {
-                if (Date.now() < fitLockUntil) { setTimeout(fitMapHeightSoon, 280); return; }
-                fitMapHeightSoon();
+                if (Date.now() < fitLockUntil) { setTimeout(fitMapOnlySoon, 280); return; }
+                fitMapOnlySoon();
             });
             const ps = document.querySelector('.photo-section');
             const ms = document.querySelector('.map-section');
