@@ -43,7 +43,7 @@ body {
 
 /* Фон современной темы (ретро — в retro.css) */
 body:not(.theme-retro) {
-    background-image: url('../images/pinpast-bg-1.webp?v=3.0.42');
+    background-image: url('../images/pinpast-bg-1.webp?v=3.0.43');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -1311,7 +1311,7 @@ body:not(.theme-retro) #round-result .distance {
 body:not(.theme-retro) #x2-badge { font-size: 1.05em; }
 
 /* ============================================================ */
-/* === 3.0.42: ОБВОДКИ, СТРОКА СЧЁТА, МОБИЛЬНАЯ ВЁРСТКА ======== */
+/* === 3.0.43: ОБВОДКИ, СТРОКА СЧЁТА, МОБИЛЬНАЯ ВЁРСТКА ======== */
 /* ============================================================ */
 
 /* --- Обводки --- */
@@ -1408,7 +1408,7 @@ body:not(.theme-retro) .photo-meta-bar::before {
 /* --- Окно рисования: фон как у страницы --- */
 body:not(.theme-retro) .draw-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.42');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.43');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
@@ -1417,7 +1417,7 @@ body:not(.theme-retro) .draw-modal-content {
 /* --- Правила: та же подложка, иначе текст читается сквозь игру --- */
 body:not(.theme-retro) .rules-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.42');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.43');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
