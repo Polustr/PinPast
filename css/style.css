@@ -43,7 +43,7 @@ body {
 
 /* Фон современной темы (ретро — в retro.css) */
 body:not(.theme-retro) {
-    background-image: url('../images/pinpast-bg-1.webp?v=3.0.43');
+    background-image: url('../images/pinpast-bg-1.webp?v=3.0.44');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -342,7 +342,7 @@ h1 {
 .year-dual input[type="range"]::-moz-range-track { background: transparent; }
 .year-dual #maxYear::-webkit-slider-thumb { border-color: var(--brand-green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
 .year-dual #maxYear::-moz-range-thumb { border-color: var(--brand-green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
-.year-value { font-weight: bold; color: var(--accent); font-size: 14px; min-width: 40px; text-align: center; }
+.year-value { font-weight: bold; color: var(--accent); font-size: 21px; min-width: 60px; text-align: center; }
 
 /* === КНОПКИ: базовый контурный стиль (только дефолтная тема) === */
 .controls { display: flex; justify-content: center; gap: 15px; margin: auto 0 2px 0; }
@@ -657,6 +657,23 @@ body:not(.theme-retro) .modal-btn-small {
 body:not(.theme-retro) .modal-btn-small:hover { background: rgba(239, 68, 68, 0.12); }
 .draw-footer { text-align: center; }
 .draw-modal-content .modal-btn { font-size: 1.2em; }
+/* «Применить» — в верхней строке, компактно, левее «Очистить» */
+.draw-controls #btn-apply-draw {
+    width: auto;
+    padding: 8px 18px;
+    font-size: 1em;
+}
+@media (max-width: 760px) {
+    /* на узком экране — двумя строками над картой: счётчик, под ним кнопки справа */
+    .draw-controls { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .draw-controls #points-count { flex: 1 1 100%; }
+    .draw-controls #btn-apply-draw { padding: 6px 12px; font-size: 0.95em; }
+}
+@media (max-width: 400px) {
+    /* совсем узкий экран: кнопки компактнее, чтобы обе влезли в одну строку */
+    .draw-controls #btn-apply-draw { padding: 5px 10px; font-size: 0.85em; }
+    body:not(.theme-retro) .draw-controls .modal-btn-small { padding: 5px 10px; font-size: 0.85em; }
+}
 .draw-modal-content .modal-btn-small { font-size: 1.05em; }
 .draw-hint { color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px; font-style: italic; }
 
@@ -727,6 +744,8 @@ input:checked + .tumbler-slider:before { transform: translateX(26px); background
 }
 #map-style-select option { background: #1e293b; color: #e2e8f0; }
 .map-section { position: relative; }
+/* Пока открыт попап о фото, выпадайка стиля уступает ему место */
+body:not(.theme-retro) .map-section.popup-open #map-style-select { opacity: 0; pointer-events: none; }
 
 /* Выключатель звука и подпись «Стиль» */
 .sound-toggle-container {
@@ -1311,7 +1330,7 @@ body:not(.theme-retro) #round-result .distance {
 body:not(.theme-retro) #x2-badge { font-size: 1.05em; }
 
 /* ============================================================ */
-/* === 3.0.43: ОБВОДКИ, СТРОКА СЧЁТА, МОБИЛЬНАЯ ВЁРСТКА ======== */
+/* === 3.0.44: ОБВОДКИ, СТРОКА СЧЁТА, МОБИЛЬНАЯ ВЁРСТКА ======== */
 /* ============================================================ */
 
 /* --- Обводки --- */
@@ -1352,7 +1371,7 @@ body:not(.theme-retro) #round-grade {
 
 /* Метры — как счёт: тот же размер и тот же градиент */
 body:not(.theme-retro) #round-result .distance {
-    font-size: clamp(30px, 7.34cqw, 53px);
+    font-size: clamp(24px, 5.87cqw, 42px);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.01em;
@@ -1408,7 +1427,7 @@ body:not(.theme-retro) .photo-meta-bar::before {
 /* --- Окно рисования: фон как у страницы --- */
 body:not(.theme-retro) .draw-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.43');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.44');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
@@ -1417,32 +1436,35 @@ body:not(.theme-retro) .draw-modal-content {
 /* --- Правила: та же подложка, иначе текст читается сквозь игру --- */
 body:not(.theme-retro) .rules-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.43');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.44');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
 }
 
-/* --- INFO на карте: попап открывается по кнопке, а не сам --- */
+/* --- «?» над пином: по нажатию открывает панель о фото --- */
+.map-info-marker { background: none; border: none; }
 .map-info-btn {
-    width: 46px;
-    height: 46px;
-    padding: 0;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 0 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--bg-card);
-    color: var(--accent);
-    border: 2px solid var(--accent);
-    border-radius: 8px;
-    font-family: var(--font-main);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    background: #f8fafc;
+    color: #135793;
+    border: 3px solid #135793;
+    border-radius: 50%;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    user-select: none;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
-body:not(.theme-retro) .map-info-btn:hover { background: rgba(34, 211, 238, 0.15); }
+.map-info-btn:hover { background: #ffffff; }
 
 /* --- Узкий экран --- */
 @media (max-width: 760px) {

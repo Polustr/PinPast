@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PinPast 3.0.43</title>
+<title>PinPast 3.0.44</title>
 <link rel="icon" href="images/pinpast-logo.png" type="image/png">
 <link rel="apple-touch-icon" href="images/pinpast-logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="css/style.css?v=3.0.43">
-<link rel="stylesheet" href="css/retro.css?v=3.0.43">
+<link rel="stylesheet" href="css/style.css?v=3.0.44">
+<link rel="stylesheet" href="css/retro.css?v=3.0.44">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
@@ -228,12 +228,12 @@
         <h3 class="draw-title"><img id="draw-title-img" src="images/pencil.png" class="title-icon" alt="">Нарисуйте область поиска</h3>
         <div class="draw-controls">
             <span id="points-count">Точек: 0 / 16</span>
+            <button id="btn-apply-draw" class="modal-btn">Применить область</button>
             <button id="btn-clear-draw" class="modal-btn-small">Очистить</button>
         </div>
         <div id="draw-map"></div>
         <div class="draw-footer">
             <p class="draw-hint">Кликайте по карте, чтобы поставить точки (макс. 16).</p>
-            <button id="btn-apply-draw" class="modal-btn">Применить область</button>
         </div>
     </div>
 </div>
@@ -347,14 +347,14 @@
 <p>Перед началом игры вы можете выбрать диапазон времени на табло, в которое сделаны фотографии. Левый движок управляет началом диапазона, правый — его концом. После клика на один из движков  для изменения года можно использовать стрелки клавиатуры.</p>
 <h4>Опции: выбор произвольного региона</h4>
 <p>Если вы хотите искать фотографии только в ограниченной локации, вы можете обозначить её. Нажмите под картой кнопку «НАРИСОВАТЬ ОБЛАСТЬ». Откроется специальное окно с картой. Здесь вы можете нарисовать полигон максимум с 16-ю точками в вершинах (минимум — 3): курсор примет форму крестика. Кликайте вокруг выбранной области, описывая многоугольник; последняя точка замыкает его. Поскольку количество вершин ограничено, постарайтесь примерно рассчитать их заранее. В случае неудачи начните заново, предварительно нажав кнопку «Очистить».</p>
-<p>После завершения выбора области нажмите на кнопку «Применить область» внизу. Дополнительное окно закроется, и вы вернётесь в основной интерфейс игры.<br>
+<p>После завершения выбора области нажмите на кнопку «Применить область» над картой. Дополнительное окно закроется, и вы вернётесь в основной интерфейс игры.<br>
 На основной карте нарисованная вами область будет очерчена пунктирным многоугольником. Фото будут загадываться внутри вашей области (однако, иногда и немного за пределами); если внутри ничего не нашлось, игра предложит нарисовать область покрупнее или нажать «Новое фото». Сначала попробуйте нажать «Новое фото». Если фото упрямо не появляется, возможно, это потеря связи с источником на pastvu.com или ваш регион, действительно не содержит изображений. Тогда перерисуйте свой полигон.</p>
-<p>Версия 3.0.43</p>
+<p>Версия 3.0.44</p>
     </div>
 </div>
 
-<script src="js/turf.min.js?v=3.0.43"></script>
-<script src="js/districts.js?v=3.0.43"></script>
-<script src="js/main.js?v=3.0.43"></script>
+<script src="js/turf.min.js?v=3.0.44"></script>
+<script src="js/districts.js?v=3.0.44"></script>
+<script src="js/main.js?v=3.0.44"></script>
 </body>
 </html>

@@ -130,7 +130,9 @@ let currentPhoto = null;
 let map = null;
 let score = 0;
 let correctMarker = null;
-let mapInfoCtrl = null;
+let mapInfoMarker = null;
+let mapInfoAllowed = false;
+let mapInfoBound = false;
 let playerMarker = null;
 let photoModal = null;
 let minYearInput = null;
@@ -351,6 +353,24 @@ function initMap() {
 
     initMarkers();
     map.on('click', e => onMapClick(e.latlng));
+    // пока открыт попап, выпадайка стиля карты уступает ему место (если они пересеклись)
+    map.on('popupopen', () => {
+        const sec = document.querySelector('.map-section');
+        const sel = document.getElementById('map-style-select');
+        if (!sec || !sel) return;
+        requestAnimationFrame(() => {
+            const pop = map.getContainer().querySelector('.leaflet-popup');
+            if (!pop) return;
+            const a = pop.getBoundingClientRect();
+            const b = sel.getBoundingClientRect();
+            const hit = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+            sec.classList.toggle('popup-open', hit);
+        });
+    });
+    map.on('popupclose', () => {
+        const sec = document.querySelector('.map-section');
+        if (sec) sec.classList.remove('popup-open');
+    });
 }
 
 // === ИНИЦИАЛИЗАЦИЯ МАРКЕРОВ ===
@@ -600,7 +620,7 @@ function calculatePoints(dist, attemptNum) {
 const CLICK_GRADES = [
     { max: 150, text: 'Отлично!', color: '#21b55a' },
     { max: 500, text: 'Хорошо', color: '#38bdf8' },
-    { max: 2000, text: 'Неплохо', color: '#f59e0b' },
+    { max: 2000, text: 'Неплохо', color: '#7dd3fc' },
     { max: Infinity, text: 'Бывает!', color: '#94a3b8' }
 ];
 function clickGrade(dist) {
@@ -1297,11 +1317,11 @@ function showRoundResults() {
     } else if (averageScore < 500) {
         grade = 'Любитель прогулок'; message = 'Вы уже чувствуете город!'; gradeColor = '#22c55e';
     } else if (averageScore < 700) {
-        grade = 'Знаток'; message = 'Приличное знание Петербурга!'; gradeColor = '#a855f7';
+        grade = 'Знаток'; message = 'Приличное знание Петербурга!'; gradeColor = '#7dd3fc';
     } else if (averageScore < 900) {
-        grade = 'Старожил'; message = 'Вы настоящий знаток Петербурга!'; gradeColor = '#f59e0b';
+        grade = 'Старожил'; message = 'Вы настоящий знаток Петербурга!'; gradeColor = '#21b55a';
     } else {
-        grade = 'Легенда Петербурга'; message = 'Город знает вас как свои пять пальцев!'; gradeColor = '#eab308';
+        grade = 'Легенда Петербурга'; message = 'Город знает вас как свои пять пальцев!'; gradeColor = '#e2e8f0';
     }
 
     document.getElementById('total-round-score').textContent = totalRoundScore;
@@ -1433,30 +1453,29 @@ function resetTournament() {
 }
 
 // === ИНФО О ФОТО НА КАРТЕ (узкие экраны) ===
-// Попап сам не открывается: вместо него — квадратная кнопка INFO.
+// Вместо авто-попапа — кружок «?» прямо над пином; по нажатию открывает попап.
 function showMapInfoButton() {
-    if (!map || mapInfoCtrl) return;
-    const ctrl = L.control({ position: 'bottomright' });
-    ctrl.onAdd = function() {
-        const box = L.DomUtil.create('div', 'map-info-ctrl');
-        const btn = L.DomUtil.create('button', 'map-info-btn', box);
-        btn.type = 'button';
-        btn.textContent = 'INFO';
-        btn.title = 'Информация о фото';
-        L.DomEvent.disableClickPropagation(box);
-        L.DomEvent.disableScrollPropagation(box);
-        btn.addEventListener('click', function() {
-            if (correctMarker) correctMarker.openPopup();
-        });
-        return box;
-    };
-    ctrl.addTo(map);
-    mapInfoCtrl = ctrl;
+    if (!map || mapInfoMarker || !correctMarker) return;
+    const icon = L.divIcon({
+        className: 'map-info-marker',
+        html: '<button type="button" class="map-info-btn" title="Информация о фото">?</button>',
+        iconSize: [44, 44],
+        iconAnchor: [22, 93]
+    });
+    mapInfoMarker = L.marker(correctMarker.getLatLng(), {
+        icon: icon,
+        zIndexOffset: 1000,
+        bubblingMouseEvents: false,
+        title: 'Информация о фото'
+    }).addTo(map);
+    mapInfoMarker.on('click', function() {
+        if (correctMarker) correctMarker.openPopup();
+    });
 }
 
 function hideMapInfoButton() {
-    if (mapInfoCtrl && map) map.removeControl(mapInfoCtrl);
-    mapInfoCtrl = null;
+    if (mapInfoMarker && map) map.removeLayer(mapInfoMarker);
+    mapInfoMarker = null;
 }
 
 // === ПОКАЗ ОТВЕТА ===
@@ -1486,6 +1505,14 @@ function showAnswer() {
         </div>
     `, { maxWidth: 300 });
     if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
+        mapInfoAllowed = true;
+        if (!mapInfoBound) {
+            mapInfoBound = true;
+            correctMarker.on('popupopen', hideMapInfoButton);
+            correctMarker.on('popupclose', function() {
+                if (mapInfoAllowed && window.matchMedia('(max-width: 760px)').matches) showMapInfoButton();
+            });
+        }
         showMapInfoButton();
     } else {
         correctMarker.openPopup();
@@ -1610,6 +1637,7 @@ async function startRound() {
         document.getElementById('current-photo').onclick = function() { openPhotoModal(this.src); };
         
         // Очистка карты
+        mapInfoAllowed = false;
         hideMapInfoButton();
         if (map.hasLayer(correctMarker)) map.removeLayer(correctMarker);
         if (map.hasLayer(playerMarker)) map.removeLayer(playerMarker);
@@ -1968,7 +1996,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.43...');
+    console.log('PinPast загружена. Версия 3.0.44...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
