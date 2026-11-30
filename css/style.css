@@ -342,7 +342,8 @@ h1 {
 .year-dual input[type="range"]::-moz-range-track { background: transparent; }
 .year-dual #maxYear::-webkit-slider-thumb { border-color: var(--brand-green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
 .year-dual #maxYear::-moz-range-thumb { border-color: var(--brand-green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
-.year-value { font-weight: bold; color: var(--accent); font-size: 21px; min-width: 60px; text-align: center; }
+.year-value { font-weight: bold; color: var(--accent); font-size: 21px; min-width: 40px; text-align: center; }
+body:not(.theme-retro) .year-value { min-width: 60px; }
 
 /* === КНОПКИ: базовый контурный стиль (только дефолтная тема) === */
 .controls { display: flex; justify-content: center; gap: 15px; margin: auto 0 2px 0; }
