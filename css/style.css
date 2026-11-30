@@ -1464,7 +1464,7 @@ body:not(.theme-retro) .map-info-btn:hover { background: rgba(34, 211, 238, 0.15
     body:not(.theme-retro) .cg-row > .control-group,
     body:not(.theme-retro) .cg-rounds { flex: 0 0 auto; justify-content: center; }
     body:not(.theme-retro) .control-label { font-size: 0.9em; }
-    body:not(.theme-retro) .ctrl-btn { padding: 0.55em 1.3em; font-size: 1em; }
+    body:not(.theme-retro) .ctrl-btn { padding: 0.55em 1.3em; font-size: 1em; white-space: nowrap; }
 
     body:not(.theme-retro) .photo-meta-bar { margin: 10px 6px 6px; padding: 8px 10px; }
     /* на узком экране подсказка — только значок «?», чтобы не наезжать на компас */
