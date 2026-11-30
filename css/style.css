@@ -1432,8 +1432,8 @@ body:not(.theme-retro) .rules-modal-content {
     align-items: center;
     justify-content: center;
     background: var(--bg-card);
-    color: #22d3ee;
-    border: 2px solid #22d3ee;
+    color: var(--accent);
+    border: 2px solid var(--accent);
     border-radius: 8px;
     font-family: var(--font-main);
     font-size: 11px;
@@ -1442,7 +1442,7 @@ body:not(.theme-retro) .rules-modal-content {
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
-.map-info-btn:hover { background: rgba(34, 211, 238, 0.15); }
+body:not(.theme-retro) .map-info-btn:hover { background: rgba(34, 211, 238, 0.15); }
 
 /* --- Узкий экран --- */
 @media (max-width: 760px) {
