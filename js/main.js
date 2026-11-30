@@ -169,6 +169,7 @@ let isRoundLocked = false;   // Блокировка кликов после о�
 let drawnMarkers = [];         // Маркеры точек (визуальные)
 let drawnPoly = null;          // Сам полигон (линии)
 let customPolygonCoords = null; // Сохраненные координаты [lon, lat] для игры
+const MAX_DRAW_POINTS = 32;     // Предел вершин при рисовании области
 
 // === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
 
@@ -1307,29 +1308,40 @@ function handleNewRound() {
 }
 
 // === ИТОГИ ТУРНИРА (добрые звания) ===
+// Цвета здесь же — легенда в итогах строится из этого списка, чтобы не расходились.
+const TOURNAMENT_GRADES = [
+    { max: 300, grade: 'Гость города', message: 'Спасибо за прогулку! Петербург рад новым лицам.', color: '#38bdf8' },
+    { max: 500, grade: 'Любитель прогулок', message: 'Вы уже чувствуете город!', color: '#22c55e' },
+    { max: 700, grade: 'Знаток', message: 'Приличное знание Петербурга!', color: '#a855f7' },
+    { max: 900, grade: 'Старожил', message: 'Вы настоящий знаток Петербурга!', color: '#f59e0b' },
+    { max: Infinity, grade: 'Легенда Петербурга', message: 'Город знает вас как свои пять пальцев!', color: '#eab308' }
+];
+
+function renderGradeLegend() {
+    const box = document.getElementById('grade-legend-items');
+    if (!box) return;
+    let prev = 0;
+    box.innerHTML = TOURNAMENT_GRADES.map((g, i) => {
+        const range = i === 0 ? '&lt;' + g.max
+            : g.max === Infinity ? prev + '+'
+            : prev + '-' + (g.max - 1);
+        const item = `<span style="color: ${g.color}">${g.grade} (${range})</span>`;
+        prev = g.max;
+        return item;
+    }).join(' · ');
+}
+
 function showRoundResults() {
     hideGoldPin(); // итоги поверх праздника
     const averageScore = totalRoundScore / currentRoundPhoto;
-    let grade, message, gradeColor;
-
-    if (averageScore < 300) {
-        grade = 'Гость города'; message = 'Спасибо за прогулку! Петербург рад новым лицам.'; gradeColor = '#38bdf8';
-    } else if (averageScore < 500) {
-        grade = 'Любитель прогулок'; message = 'Вы уже чувствуете город!'; gradeColor = '#22c55e';
-    } else if (averageScore < 700) {
-        grade = 'Знаток'; message = 'Приличное знание Петербурга!'; gradeColor = '#7dd3fc';
-    } else if (averageScore < 900) {
-        grade = 'Старожил'; message = 'Вы настоящий знаток Петербурга!'; gradeColor = '#21b55a';
-    } else {
-        grade = 'Легенда Петербурга'; message = 'Город знает вас как свои пять пальцев!'; gradeColor = '#e2e8f0';
-    }
+    const g = TOURNAMENT_GRADES.find(x => averageScore < x.max) || TOURNAMENT_GRADES[TOURNAMENT_GRADES.length - 1];
 
     document.getElementById('total-round-score').textContent = totalRoundScore;
     document.getElementById('average-score').textContent = Math.round(averageScore);
     const gradeEl = document.getElementById('result-grade');
-    gradeEl.textContent = grade;
-    gradeEl.style.color = gradeColor;
-    document.getElementById('result-message').textContent = message;
+    gradeEl.textContent = g.grade;
+    gradeEl.style.color = g.color;
+    document.getElementById('result-message').textContent = g.message;
 
     // Звуки итогов турнира
     if (averageScore < 200) playSfx('round-bad');
@@ -1494,8 +1506,8 @@ function showAnswer() {
     
     correctMarker.bindPopup(`
         <div style="font-family: 'Georgia', serif; max-width: 280px;">
-            <b>${currentPhoto.title || 'Без названия'}</b><br>
-            ${paintYear(currentPhoto)}<br><br>
+            <b class="popup-title">${currentPhoto.title || 'Без названия'}</b><br>
+            <span class="popup-year">${paintYear(currentPhoto)}</span><br><br>
             <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 1px;">
                 <a href="${yandexUrl}" target="_blank">Посмотреть на Яндекс Картах</a>
                 <a href="${googleUrl}" target="_blank">Посмотреть на Google Maps</a>
@@ -1686,22 +1698,42 @@ function initDrawMap() {
     drawTileLayer = createTileLayer(currentStyle).addTo(drawMap);
 
     drawMap.on('click', function(e) {
-        // === ИЗМЕНЕНО: Проверка на 16 точек вместо 12 ===
-        if (drawnPoints.length >= 16) {
-            alert("Максимум 16 точек.");
+        if (drawnPoints.length >= MAX_DRAW_POINTS) {
+            alert('Максимум ' + MAX_DRAW_POINTS + ' точек.');
             return;
         }
-        
-        const latlng = e.latlng;
-        drawnPoints.push(latlng);
-        const marker = L.circleMarker(latlng, { color: '#e74c3c', fillColor: '#e74c3c', fillOpacity: 0.8, radius: 5 }).addTo(drawMap);
-        drawnMarkers.push(marker);
-        redrawPoly();
-        updatePointsCount();
+        addDrawPoint(e.latlng);
     });
 
     document.getElementById('btn-clear-draw').addEventListener('click', clearDraw);
     document.getElementById('btn-apply-draw').addEventListener('click', applyDraw);
+}
+
+// Точка полигона: маркер можно перетаскивать — граница обновляется на ходу
+function addDrawPoint(latlng) {
+    if (drawnPoints.length >= MAX_DRAW_POINTS) return;
+    drawnPoints.push(latlng);
+    const icon = L.divIcon({
+        className: 'draw-point',
+        html: '<span class="draw-point-dot"></span>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+    });
+    const marker = L.marker(latlng, {
+        icon: icon,
+        draggable: true,
+        bubblingMouseEvents: false,
+        keyboard: false,
+        title: 'Перетащите точку'
+    }).addTo(drawMap);
+    marker._drawIndex = drawnPoints.length - 1;
+    marker.on('drag', function() {
+        drawnPoints[marker._drawIndex] = marker.getLatLng();
+        redrawPoly();
+    });
+    drawnMarkers.push(marker);
+    redrawPoly();
+    updatePointsCount();
 }
 
 function redrawPoly() {
@@ -1722,16 +1754,15 @@ function clearDraw() {
 function updatePointsCount() {
     const count = drawnPoints.length;
     const countEl = document.getElementById('points-count');
-    
-    // === ИЗМЕНЕНО: Текст и логика на 16 ===
-    countEl.textContent = `Точек: ${count} / 16`;
-    
-    if (count > 2 && count < 16) {
-        countEl.style.color = "#2ecc71"; // Зеленый
-    } else if (count >= 16) {
-        countEl.style.color = "#e74c3c"; // Красный
+
+    countEl.textContent = `Точек: ${count} / ${MAX_DRAW_POINTS}`;
+
+    if (count >= MAX_DRAW_POINTS) {
+        countEl.style.color = '#e74c3c'; // предел
+    } else if (count > 2) {
+        countEl.style.color = '#2ecc71'; // можно замыкать
     } else {
-        countEl.style.color = "var(--text)";
+        countEl.style.color = 'var(--text)';
     }
 }
 
@@ -1996,7 +2027,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.44...');
+    console.log('PinPast загружена. Версия 3.0.45...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
@@ -2007,6 +2038,7 @@ document.addEventListener('DOMContentLoaded', () => {
         themeToggle.checked = true;
     }
     syncBrandLogo();
+    renderGradeLegend();
 
     themeToggle.addEventListener('change', function() {
         if (this.checked) {

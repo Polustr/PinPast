@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PinPast 3.0.44</title>
+<title>PinPast 3.0.45</title>
 <link rel="icon" href="images/pinpast-logo.png" type="image/png">
 <link rel="apple-touch-icon" href="images/pinpast-logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="css/style.css?v=3.0.44">
-<link rel="stylesheet" href="css/retro.css?v=3.0.44">
+<link rel="stylesheet" href="css/style.css?v=3.0.45">
+<link rel="stylesheet" href="css/retro.css?v=3.0.45">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
@@ -209,11 +209,7 @@
         <p class="result-message" id="result-message"></p>
         <div class="grade-description">
             <strong>Градация успеха:</strong><br>
-            <span style="color: #38bdf8">Гость города (&lt;300)</span> ·
-            <span style="color: #22c55e">Любитель прогулок (300-499)</span> ·
-            <span style="color: #a855f7">Знаток (500-699)</span> ·
-            <span style="color: #f59e0b">Старожил (700-899)</span> ·
-            <span style="color: #eab308">Легенда Петербурга (900+)</span>
+            <span id="grade-legend-items"></span>
         </div>
         <div class="tournament-buttons">
             <button id="new-tournament" class="modal-btn">Новый раунд</button>
@@ -227,13 +223,13 @@
         <span class="close-modal draw-close">&times;</span>
         <h3 class="draw-title"><img id="draw-title-img" src="images/pencil.png" class="title-icon" alt="">Нарисуйте область поиска</h3>
         <div class="draw-controls">
-            <span id="points-count">Точек: 0 / 16</span>
+            <span id="points-count">Точек: 0 / 32</span>
             <button id="btn-apply-draw" class="modal-btn">Применить область</button>
             <button id="btn-clear-draw" class="modal-btn-small">Очистить</button>
         </div>
         <div id="draw-map"></div>
         <div class="draw-footer">
-            <p class="draw-hint">Кликайте по карте, чтобы поставить точки (макс. 16).</p>
+            <p class="draw-hint">Кликайте по карте, чтобы поставить точки (макс. 32). Точки можно перетаскивать.</p>
         </div>
     </div>
 </div>
@@ -346,15 +342,15 @@
 <h4>Опции: диапазон времени</h4>
 <p>Перед началом игры вы можете выбрать диапазон времени на табло, в которое сделаны фотографии. Левый движок управляет началом диапазона, правый — его концом. После клика на один из движков  для изменения года можно использовать стрелки клавиатуры.</p>
 <h4>Опции: выбор произвольного региона</h4>
-<p>Если вы хотите искать фотографии только в ограниченной локации, вы можете обозначить её. Нажмите под картой кнопку «НАРИСОВАТЬ ОБЛАСТЬ». Откроется специальное окно с картой. Здесь вы можете нарисовать полигон максимум с 16-ю точками в вершинах (минимум — 3): курсор примет форму крестика. Кликайте вокруг выбранной области, описывая многоугольник; последняя точка замыкает его. Поскольку количество вершин ограничено, постарайтесь примерно рассчитать их заранее. В случае неудачи начните заново, предварительно нажав кнопку «Очистить».</p>
+<p>Если вы хотите искать фотографии только в ограниченной локации, вы можете обозначить её. Нажмите под картой кнопку «НАРИСОВАТЬ ОБЛАСТЬ». Откроется специальное окно с картой. Здесь вы можете нарисовать полигон максимум с 32-мя точками в вершинах (минимум — 3): курсор примет форму крестика. Кликайте вокруг выбранной области, описывая многоугольник; последняя точка замыкает его. Поставленные точки можно перетаскивать мышью или пальцем — так удобнее обвести нужный район. Поскольку количество вершин ограничено, постарайтесь примерно рассчитать их заранее. В случае неудачи начните заново, предварительно нажав кнопку «Очистить».</p>
 <p>После завершения выбора области нажмите на кнопку «Применить область» над картой. Дополнительное окно закроется, и вы вернётесь в основной интерфейс игры.<br>
 На основной карте нарисованная вами область будет очерчена пунктирным многоугольником. Фото будут загадываться внутри вашей области (однако, иногда и немного за пределами); если внутри ничего не нашлось, игра предложит нарисовать область покрупнее или нажать «Новое фото». Сначала попробуйте нажать «Новое фото». Если фото упрямо не появляется, возможно, это потеря связи с источником на pastvu.com или ваш регион, действительно не содержит изображений. Тогда перерисуйте свой полигон.</p>
-<p>Версия 3.0.44</p>
+<p>Версия 3.0.45</p>
     </div>
 </div>
 
-<script src="js/turf.min.js?v=3.0.44"></script>
-<script src="js/districts.js?v=3.0.44"></script>
-<script src="js/main.js?v=3.0.44"></script>
+<script src="js/turf.min.js?v=3.0.45"></script>
+<script src="js/districts.js?v=3.0.45"></script>
+<script src="js/main.js?v=3.0.45"></script>
 </body>
 </html>

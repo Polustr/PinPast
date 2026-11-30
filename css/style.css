@@ -43,7 +43,7 @@ body {
 
 /* Фон современной темы (ретро — в retro.css) */
 body:not(.theme-retro) {
-    background-image: url('../images/pinpast-bg-1.webp?v=3.0.44');
+    background-image: url('../images/pinpast-bg-1.webp?v=3.0.45');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -444,6 +444,8 @@ body:not(.theme-retro) #show-answer:hover {
     line-height: 1.5 !important;
 }
 .leaflet-popup-content b { color: var(--accent) !important; }
+body:not(.theme-retro) .leaflet-popup-content b { color: #ffffff !important; }
+body:not(.theme-retro) .leaflet-popup-content .popup-year { color: var(--color-green); font-weight: 700; }
 .leaflet-popup-content a {
     color: var(--accent) !important;
     text-decoration: none !important;
@@ -475,6 +477,7 @@ body:not(.theme-retro) #show-answer:hover {
     background: rgba(56, 189, 248, 0.25);
     transform: translateY(-1px);
 }
+body:not(.theme-retro) .leaflet-popup-content .copy-coords-btn { color: var(--accent); }
 
 /* === МОДАЛКИ === */
 #photo-modal {
@@ -664,6 +667,15 @@ body:not(.theme-retro) .modal-btn-small:hover { background: rgba(239, 68, 68, 0.
     padding: 8px 18px;
     font-size: 1em;
 }
+body:not(.theme-retro) .draw-controls #btn-apply-draw {
+    color: var(--color-cyan-solid);
+    border: 2px solid var(--color-cyan-solid);
+    background: rgba(34, 211, 238, 0.08);
+}
+body:not(.theme-retro) .draw-controls #btn-apply-draw:hover {
+    background: rgba(34, 211, 238, 0.18);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+}
 @media (max-width: 760px) {
     /* на узком экране — двумя строками над картой: счётчик, под ним кнопки справа */
     .draw-controls { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -677,6 +689,16 @@ body:not(.theme-retro) .modal-btn-small:hover { background: rgba(239, 68, 68, 0.
 }
 .draw-modal-content .modal-btn-small { font-size: 1.05em; }
 .draw-hint { color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px; font-style: italic; }
+/* Точки полигона: маркеры перетаскиваются */
+.draw-point { background: none; border: none; }
+.draw-point-dot {
+    display: block; width: 14px; height: 14px; margin: 4px;
+    box-sizing: border-box;
+    background: #e74c3c; border: 2px solid #ffffff; border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+}
+.draw-point-dot:active { cursor: grabbing; }
 
 /* === КНОПКИ В ШАПКЕ === */
 .header-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 15px; width: 100%; }
@@ -1428,7 +1450,7 @@ body:not(.theme-retro) .photo-meta-bar::before {
 /* --- Окно рисования: фон как у страницы --- */
 body:not(.theme-retro) .draw-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.44');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.45');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
@@ -1437,7 +1459,7 @@ body:not(.theme-retro) .draw-modal-content {
 /* --- Правила: та же подложка, иначе текст читается сквозь игру --- */
 body:not(.theme-retro) .rules-modal-content {
     background-color: #0f172a;
-    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.44');
+    background-image: linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.35)), url('../images/pinpast-bg-1.webp?v=3.0.45');
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
