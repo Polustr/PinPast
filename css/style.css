@@ -478,6 +478,104 @@ body:not(.theme-retro) .leaflet-popup-content .popup-year { color: var(--color-g
     transform: translateY(-1px);
 }
 body:not(.theme-retro) .leaflet-popup-content .copy-coords-btn { color: var(--accent); }
+.leaflet-popup-content .ai-ask-btn {
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.leaflet-popup-content .ai-ask-btn:hover { background: rgba(34, 211, 238, 0.24); }
+body:not(.theme-retro) .leaflet-popup-content .ai-ask-btn { color: var(--color-cyan-solid); }
+
+/* === ОКНО «ОБ ЭТОМ МЕСТЕ» === */
+.modal-content.ai-modal-content {
+    width: 95%;
+    max-width: 520px;
+    padding: 26px 24px 22px;
+    text-align: left;
+    box-sizing: border-box;
+}
+body:not(.theme-retro) .modal-content.ai-modal-content {
+    background: #1b2536;
+    border-radius: 16px;
+    border: 1px solid var(--bg-card-border);
+    border-top: 3px solid var(--color-cyan-solid);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.modal-content.ai-modal-content h3 { margin-bottom: 10px; }
+.ai-hint {
+    color: var(--text-muted);
+    font-size: 0.92em;
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+#ai-question {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 88px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--bg-card-border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: 16px;
+    line-height: 1.45;
+    resize: vertical;
+    outline: none;
+}
+#ai-question:focus { border-color: var(--color-cyan-solid); }
+#ai-question::placeholder { color: var(--text-muted); }
+body.theme-retro #ai-question { background: rgba(255, 255, 255, 0.7); color: #14294f; }
+.ai-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 18px;
+}
+.ai-chip {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--bg-card-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-main);
+    font-size: 0.92em;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+body:not(.theme-retro) .ai-chip { background: rgba(56, 189, 248, 0.06); border-color: rgba(56, 189, 248, 0.25); }
+body:not(.theme-retro) .ai-chip:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff; }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ai-actions button {
+    flex: 1 1 160px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-family: var(--font-main);
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, filter 0.2s;
+}
+body:not(.theme-retro) #btn-ask-ai-go {
+    background: var(--color-cyan-solid);
+    border: 1px solid var(--color-cyan-solid);
+    color: #0b1220;
+}
+body:not(.theme-retro) #btn-ask-ai-go:hover { filter: brightness(1.12); }
+body:not(.theme-retro) #btn-ask-ai-copy {
+    background: transparent;
+    border: 1px solid var(--bg-card-border);
+    color: var(--accent);
+}
+body:not(.theme-retro) #btn-ask-ai-copy:hover { background: var(--accent-hover); }
 
 /* === МОДАЛКИ === */
 #photo-modal {

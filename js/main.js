@@ -1513,6 +1513,7 @@ function showAnswer() {
                 <a href="${googleUrl}" target="_blank">Посмотреть на Google Maps</a>
                 <a href="${pastvuUrl}" target="_blank">Источник на PastVu</a>
                 <button class="copy-coords-btn" onclick="copyCoordinates(${lat}, ${lon})">📋 Копировать координаты</button>
+                <button class="ai-ask-btn" onclick="openAskAI()">💡 Узнать об этом месте</button>
             </div>
         </div>
     `, { maxWidth: 300 });
@@ -1839,6 +1840,115 @@ function copyCoordinates(lat, lon) {
     }
 }
 
+// === СПРОСИТЬ О МЕСТЕ В GOOGLE ===
+const AI_DEFAULT_QUESTION = 'Что это за место и чем оно известно?';
+
+// Встроенный промпт: игрок его не видит, он задаёт тон и рамку ответа
+function buildAiPrompt(question) {
+    const p = currentPhoto || {};
+    const title = (p.title || '').trim() || 'без названия';
+    const year = paintYear(p);
+    const geo = Array.isArray(p.geo) ? p.geo : null;
+    const coords = geo ? `${geo[0]}, ${geo[1]}` : 'неизвестны';
+    return 'Ты краевед-рассказчик в игре о старых фотографиях Петербурга. Снимок с PastVu: «' + title + '», ' + year + ', координаты ' + coords + '. ' +
+        'Расскажи о месте то, что зацепит думающего человека: что здесь было до снимка и что стало потом, почему оно так выглядит, кто здесь жил, бывал, что уцелело. ' +
+        'Не пересказывай бытовую обвязку — ближайшие кафе, банки, магазины не нужны. ' +
+        'Если место тихое и неприметное, не выдумывай сенсацию: расширь рамку — улица, квартал, район, что стояло здесь до застройки, что рядом действительно значительно. ' +
+        'Только проверяемые факты; где не уверен — скажи прямо. Отвечай по-русски, живо, коротко. ' +
+        'Вопрос игрока: «' + question + '»';
+}
+
+function askAiQuestion() {
+    const input = document.getElementById('ai-question');
+    const q = ((input && input.value) || '').trim();
+    return q || AI_DEFAULT_QUESTION;
+}
+
+function askAiUrls() {
+    const prompt = buildAiPrompt(askAiQuestion());
+    const file = currentPhoto && currentPhoto.file;
+    const textUrl = 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(prompt);
+    const photoUrl = file
+        ? 'https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(getPhotoUrl(file)) + '&q=' + encodeURIComponent(prompt)
+        : textUrl;
+    return { prompt, textUrl, photoUrl };
+}
+
+function openAskAI() {
+    const modal = document.getElementById('ai-modal');
+    if (!modal) return;
+    const input = document.getElementById('ai-question');
+    if (input) input.value = '';
+    modal.style.display = 'flex';
+    setTimeout(() => { modal.style.opacity = '1'; }, 10);
+    if (input && window.matchMedia('(min-width: 761px)').matches) setTimeout(() => input.focus(), 60);
+}
+
+function closeAskAI() {
+    const modal = document.getElementById('ai-modal');
+    if (!modal) return;
+    modal.style.opacity = '0';
+    setTimeout(() => { modal.style.display = 'none'; }, 300);
+}
+
+function askAiGo() {
+    const { textUrl, photoUrl } = askAiUrls();
+    // Открываем только новую вкладку: страница игры должна остаться с турниром
+    let opened = window.open(photoUrl, '_blank');
+    if (!opened) opened = window.open(textUrl, '_blank');
+    closeAskAI();
+}
+
+function askAiCopy() {
+    const { prompt } = askAiUrls();
+    const btn = document.getElementById('btn-ask-ai-copy');
+    const done = () => {
+        if (!btn) return;
+        const old = btn.textContent;
+        btn.textContent = 'Скопировано';
+        setTimeout(() => { btn.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(prompt).then(done).catch(() => fallbackCopyText(prompt, done));
+    } else {
+        fallbackCopyText(prompt, done);
+    }
+}
+
+function fallbackCopyText(text, done) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); if (done) done(); } catch (e) { /* копирование недоступно */ }
+    document.body.removeChild(area);
+}
+
+function initAskAi() {
+    const modal = document.getElementById('ai-modal');
+    if (!modal) return;
+    const closeBtn = modal.querySelector('.ai-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeAskAI);
+    modal.addEventListener('click', function(e) { if (e.target === modal) closeAskAI(); });
+    const goBtn = document.getElementById('btn-ask-ai-go');
+    if (goBtn) goBtn.addEventListener('click', askAiGo);
+    const copyBtn = document.getElementById('btn-ask-ai-copy');
+    if (copyBtn) copyBtn.addEventListener('click', askAiCopy);
+    modal.querySelectorAll('.ai-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+            const input = document.getElementById('ai-question');
+            if (!input) return;
+            input.value = this.dataset.q || '';
+            input.focus();
+        });
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.style.display === 'flex') closeAskAI();
+    });
+}
+
 function showPopupMessage(text, duration = 2000) {
     const popupContainer = document.querySelector('.leaflet-popup-content');
     if (!popupContainer) return;
@@ -2027,7 +2137,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.45...');
+    console.log('PinPast загружена. Версия 3.0.46...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
@@ -2039,6 +2149,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     syncBrandLogo();
     renderGradeLegend();
+    initAskAi();
 
     themeToggle.addEventListener('change', function() {
         if (this.checked) {
