@@ -1843,18 +1843,25 @@ function copyCoordinates(lat, lon) {
 // === СПРОСИТЬ О МЕСТЕ В GOOGLE ===
 const AI_DEFAULT_QUESTION = 'Что это за место и чем оно известно?';
 
-// Встроенный промпт: игрок его не видит, он задаёт тон и рамку ответа
+// Встроенный промпт задаёт роль, рамку и тон ответа; игрок его не видит
 function buildAiPrompt(question) {
     const p = currentPhoto || {};
     const title = (p.title || '').trim() || 'без названия';
     const year = paintYear(p);
     const geo = Array.isArray(p.geo) ? p.geo : null;
     const coords = geo ? `${geo[0]}, ${geo[1]}` : 'неизвестны';
-    return 'Ты краевед-рассказчик в игре о старых фотографиях Петербурга. Снимок с PastVu: «' + title + '», ' + year + ', координаты ' + coords + '. ' +
-        'Расскажи о месте то, что зацепит думающего человека: что здесь было до снимка и что стало потом, почему оно так выглядит, кто здесь жил, бывал, что уцелело. ' +
-        'Не пересказывай бытовую обвязку — ближайшие кафе, банки, магазины не нужны. ' +
-        'Если место тихое и неприметное, не выдумывай сенсацию: расширь рамку — улица, квартал, район, что стояло здесь до застройки, что рядом действительно значительно. ' +
+    const intro = roundIsPainting
+        ? 'Ты искусствовед-рассказчик в игре о старых фотографиях и картинах. Перед тобой картина из PastVu: «' + title + '», ' + year + ', координаты ' + coords + '. ' +
+          'Определи, что изображено и что это за место, кто автор и что о нём известно, к какому стилю и эпохе относится работа. ' +
+          'Расскажи то, что зацепит думающего человека, без пересказа музейной таблички. '
+        : 'Ты краевед-рассказчик в игре о старых фотографиях. Снимок с PastVu: «' + title + '», ' + year + ', координаты ' + coords + '. ' +
+          'Определи, что это за место и о каком городе или местности идёт речь. ' +
+          'Расскажи то, что зацепит думающего человека: что здесь было до снимка и что стало потом, почему место так выглядит, кто здесь жил, бывал, что уцелело. ' +
+          'Не пересказывай бытовую обвязку — ближайшие кафе, банки, магазины не нужны. ' +
+          'Если место тихое и неприметное, не выдумывай сенсацию: расширь рамку — улица, квартал, район, что стояло здесь до застройки, что рядом действительно значительно. ';
+    return intro +
         'Только проверяемые факты; где не уверен — скажи прямо. Отвечай по-русски, живо, коротко. ' +
+        'В конце одной короткой фразой мягко предложи вернуться в игру PinPast. ' +
         'Вопрос игрока: «' + question + '»';
 }
 
@@ -1878,7 +1885,10 @@ function openAskAI() {
     const modal = document.getElementById('ai-modal');
     if (!modal) return;
     const input = document.getElementById('ai-question');
-    if (input) input.value = '';
+    if (input) {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+    }
     modal.style.display = 'flex';
     setTimeout(() => { modal.style.opacity = '1'; }, 10);
     if (input && window.matchMedia('(min-width: 761px)').matches) setTimeout(() => input.focus(), 60);
@@ -1941,9 +1951,18 @@ function initAskAi() {
             const input = document.getElementById('ai-question');
             if (!input) return;
             input.value = this.dataset.q || '';
+            input.dispatchEvent(new Event('input'));
             input.focus();
         });
     });
+    const input = document.getElementById('ai-question');
+    const used = document.getElementById('ai-count-used');
+    if (input && used) {
+        input.addEventListener('input', function() {
+            used.textContent = input.value.length;
+            used.parentElement.classList.toggle('full', input.value.length >= 300);
+        });
+    }
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && modal.style.display === 'flex') closeAskAI();
     });
@@ -2137,7 +2156,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.46...');
+    console.log('PinPast загружена. Версия 3.0.47...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
