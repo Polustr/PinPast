@@ -1887,14 +1887,43 @@ function askAiQuestion() {
     return q || AI_DEFAULT_QUESTION;
 }
 
+// Английский промпт для Lens: кириллица в адресе занимает по 6 знаков на букву,
+// и длинный русский промпт не переживает вход в Google (accounts отвечает 400).
+// Смысл тот же, ответ — по-русски. Русский вариант остаётся для копирования.
+function buildLensPrompt(question) {
+    const p = currentPhoto || {};
+    const title = (p.title || '').trim() || 'untitled';
+    const year = paintYear(p);
+    const geo = Array.isArray(p.geo) ? p.geo : null;
+    const coords = geo ? `${geo[0]}, ${geo[1]}` : 'unknown';
+    const intro = roundIsPainting
+        ? 'You are an art-historian storyteller in a game about old photographs and paintings. The PastVu painting is «' + title + '», ' + year + ', coordinates ' + coords + '. ' +
+          'Identify what is depicted and what place it is, who the author is and what is known about them, and what style and era the work belongs to. ' +
+          'Tell what will grip a thoughtful person, without retelling a museum label. '
+        : 'You are a local-history storyteller in a game about old photographs. The PastVu photo is «' + title + '», ' + year + ', coordinates ' + coords + '. ' +
+          'Identify the place and the city or area. ' +
+          'Tell what will grip a thoughtful person: what was here before the photo and what became of it, why the place looks this way, who lived or stayed here, what has survived. ' +
+          'Do not retell everyday surroundings — nearby cafes, banks and shops are irrelevant. ' +
+          'If the place is quiet and unremarkable, do not invent a sensation: widen the frame — street, block, district, what stood here before development, what nearby is genuinely significant. ';
+    return intro +
+        'Only verifiable facts; if unsure, say so. Answer in Russian, vividly and concisely. ' +
+        'Do not stop at Wikipedia and general retellings. The basis of the answer is always primary and authoritative sources — not social media and not the press: archival documents, reference books, encyclopedias, books, scholarly, museum and specialist publications, materials of the era. ' +
+        'Social media, forums and the press are not a source of fact but a lead: use them only for obscure places such as a courtyard or a single house, and then say plainly that the information is unconfirmed. ' +
+        'Do not rush: check the facts first, then write. Do not use yellow press or superficial retellings. ' +
+        'End with one short phrase noting that the answer was prepared for the PinPast game. Do not invite the player back and do not repeat this note more than once. ' +
+        'Player\'s question: «' + question + '»';
+}
+
 function askAiUrls() {
-    const prompt = buildAiPrompt(askAiQuestion());
+    const question = askAiQuestion();
+    const prompt = buildAiPrompt(question);
+    const lensPrompt = buildLensPrompt(question);
     const file = currentPhoto && currentPhoto.file;
     const textUrl = 'https://www.google.com/search?udm=50&q=' + encodeURIComponent(prompt);
     const photoUrl = file
-        ? 'https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(getPhotoUrl(file)) + '&q=' + encodeURIComponent(prompt)
+        ? 'https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(getPhotoUrl(file)) + '&q=' + encodeURIComponent(lensPrompt)
         : textUrl;
-    return { prompt, textUrl, photoUrl };
+    return { prompt, lensPrompt, textUrl, photoUrl };
 }
 
 function openAskAI() {
@@ -2197,7 +2226,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.51...');
+    console.log('PinPast загружена. Версия 3.0.52...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
