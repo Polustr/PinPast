@@ -1584,13 +1584,14 @@ async function startRound() {
             console.log(">>> Используется кастомная область игрока.");
             polygonToUse = customPolygonCoords;
             center = getRandomPointInPolygon(polygonToUse, 100);
+            drawCustomAreaOnMap(); // область видна сразу, ещё до загрузки снимка
             if (roundIsPainting) {
                 const list = await getPaintingsByBounds(center, paintYears[0], paintYears[1], 0, 2);
                 const inside = list.filter(p => p.geo && pointInCustomPolygon(p.geo[0], p.geo[1]));
                 if (!inside.length) throw new Error('empty-in-polygon');
                 photo = pickRandomPainting(inside);
             } else {
-                photo = await getPhotoInPolygon(center, localRoundId);
+                photo = await getPhotoInPolygon(localRoundId);
             }
         } else {
             // === ИНАЧЕ: Используем стандартные районы ===
@@ -1659,17 +1660,7 @@ async function startRound() {
         
         // === ГРАНИЦЫ И ЦЕНТРИРОВАНИЕ ===
         if (customPolygonCoords) {
-            const polyCoords = customPolygonCoords.map(coord => [coord[1], coord[0]]);
-            const isRetro = document.body.classList.contains('theme-retro');
-            const boundary = L.polygon(polyCoords, {
-                color: isRetro ? '#4d84f5' : '#e67e22',
-                weight: 4, opacity: 0.9,
-                fillColor: isRetro ? '#5d4037' : '#e67e22', fillOpacity: 0.07,
-                dashArray: '10, 7'
-            }).addTo(map);
-            districtBoundaries.push(boundary);
-            const bounds = L.latLngBounds(polyCoords);
-            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
+            drawCustomAreaOnMap();
         } else {
             fitMapToSelectedDistricts();
             if (!selectedDistricts.includes('all') && selectedDistricts.length > 0) {
@@ -1682,13 +1673,33 @@ async function startRound() {
     } catch (e) {
         console.error('Ошибка раунда:', e);
         if (localRoundId !== currentRoundId) return; // чужой (устаревший) раунд — молчим
+        // Область игрока показываем и при неудаче: иначе кажется, что она не применилась
+        if (customPolygonCoords) {
+            districtBoundaries.forEach(b => { if (map.hasLayer(b)) map.removeLayer(b); });
+            districtBoundaries = [];
+            drawCustomAreaOnMap();
+        }
         const loadingEl = document.getElementById('loading');
-        // в нарисованной области пусто — за пределы не выходим
         loadingEl.textContent = (e && e.message === 'empty-in-polygon')
-            ? 'ЗДЕСЬ НИЧЕГО НЕ НАШЛОСЬ — НАРИСУЙТЕ ОБЛАСТЬ ПОКРУПНЕЕ ИЛИ НАЖМИТЕ «НОВОЕ ФОТО»'
+            ? 'В ЭТОЙ ОБЛАСТИ НЕ НАШЛОСЬ СНИМКОВ — НАРИСУЙТЕ ДРУГУЮ ОБЛАСТЬ ИЛИ НАЖМИТЕ «НОВОЕ ФОТО»'
             : 'ФОТО НЕ МОЖЕТ ЗАГРУЗИТЬСЯ — НАЖМИТЕ «НОВОЕ ФОТО»';
         loadingEl.style.display = 'block';
     }
+}
+
+// Граница нарисованной области на большой карте + подгонка вида под неё
+function drawCustomAreaOnMap() {
+    if (!customPolygonCoords || !map) return;
+    const polyCoords = customPolygonCoords.map(coord => [coord[1], coord[0]]);
+    const isRetro = document.body.classList.contains('theme-retro');
+    const boundary = L.polygon(polyCoords, {
+        color: isRetro ? '#4d84f5' : '#e67e22',
+        weight: 4, opacity: 0.9,
+        fillColor: isRetro ? '#5d4037' : '#e67e22', fillOpacity: 0.07,
+        dashArray: '10, 7'
+    }).addTo(map);
+    districtBoundaries.push(boundary);
+    map.fitBounds(L.latLngBounds(polyCoords), { padding: [50, 50], maxZoom: 14 });
 }
 
 // === ПОДДЕРЖКА РИСОВАНИЯ ОБЛАСТИ ===
@@ -2074,35 +2085,60 @@ function pointInCustomPolygon(lat, lon) {
 }
 
 // === ФОТО СТРОГО ВНУТРИ ПОЛИГОНА ===
+// Радиус поиска — не фиксированные 2 км, а расстояние от точки до самой дальней вершины
+// области: иначе большая область почти всегда даёт пустое место, и кажется, что она
+// не применилась. Несколько случайных точек — если круг зацепит снимки за границей.
+const CUSTOM_AREA_TRIES = 6;
+
+function metersBetween(a, b) {
+    const R = 6371000;
+    const dLat = (b[0] - a[0]) * Math.PI / 180;
+    const dLon = (b[1] - a[1]) * Math.PI / 180;
+    const s = Math.sin(dLat / 2) ** 2 +
+        Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+function customAreaRadius(center) {
+    let max = 0;
+    customPolygonCoords.forEach(([lon, lat]) => {
+        max = Math.max(max, metersBetween(center, [lat, lon]));
+    });
+    return Math.min(10000000, Math.max(2000, Math.round(max * 1.15)));
+}
+
 // Один запрос по годам слайдера + один по полным годам, оба режем полигоном.
 // Внутри пусто — бросаем empty-in-polygon (ловля в startRound → честное сообщение).
 // Сеть упала оба раза — пробрасываем исходную ошибку (сообщение про загрузку).
-async function getPhotoInPolygon(center, roundId) {
+async function getPhotoInPolygon(roundId) {
     const ranges = [[parseInt(minYearInput.value), parseInt(maxYearInput.value)], [1826, 2000]];
     let netFail = null;
     try {
     for (let t = 0; t < ranges.length; t++) {
-        let list = null;
-        try {
-            const params = {
-                geo: center,
-                year: ranges[t][0],
-                year2: ranges[t][1],
-                limit: 30,
-                distance: 2000,
-                type: 'photo',
-                fields: ['r', 'cam', 'lens', 'focal', 'dir', 'year', 'title', 'file', 'geo']
-            };
-            const url = `https://api.pastvu.com/api2?method=photo.giveNearestPhotos&params=${encodeURIComponent(JSON.stringify(params))}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            list = data?.result?.photos || [];
-        } catch (e) { netFail = e; continue; }
-        const inside = list.filter(p => p.geo && pointInCustomPolygon(p.geo[0], p.geo[1]));
-        if (inside.length) return inside[Math.floor(Math.random() * inside.length)];
+        for (let i = 0; i < CUSTOM_AREA_TRIES; i++) {
+            const center = getRandomPointInPolygon(customPolygonCoords, 100);
+            let list = null;
+            try {
+                const params = {
+                    geo: center,
+                    year: ranges[t][0],
+                    year2: ranges[t][1],
+                    limit: 30,
+                    distance: customAreaRadius(center),
+                    type: 'photo',
+                    fields: ['r', 'cam', 'lens', 'focal', 'dir', 'year', 'title', 'file', 'geo']
+                };
+                const url = `https://api.pastvu.com/api2?method=photo.giveNearestPhotos&params=${encodeURIComponent(JSON.stringify(params))}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                list = data?.result?.photos || [];
+            } catch (e) { netFail = e; continue; }
+            const inside = list.filter(p => p.geo && pointInCustomPolygon(p.geo[0], p.geo[1]));
+            if (inside.length) return inside[Math.floor(Math.random() * inside.length)];
+        }
     }
     if (netFail) {
-        // оба запроса упали по сети — это загрузка, а не пустой полигон
+        // все запросы упали по сети — это загрузка, а не пустой полигон
         throw netFail;
     }
     throw new Error('empty-in-polygon');
@@ -2161,7 +2197,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.50...');
+    console.log('PinPast загружена. Версия 3.0.51...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
