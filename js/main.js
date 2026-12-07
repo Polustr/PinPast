@@ -1861,6 +1861,8 @@ function buildAiPrompt(question) {
     const year = paintYear(p);
     const geo = Array.isArray(p.geo) ? p.geo : null;
     const coords = geo ? `${geo[0]}, ${geo[1]}` : 'неизвестны';
+    // Вопрос — в начало: Google лучше держит нить, когда запрос стоит первым.
+    const ask = 'Игрок спрашивает: «' + question + '». ';
     const intro = roundIsPainting
         ? 'Ты искусствовед-рассказчик в игре о старых фотографиях и картинах. Перед тобой картина из PastVu: «' + title + '», ' + year + ', координаты ' + coords + '. ' +
           'Определи, что изображено и что это за место, кто автор и что о нём известно, к какому стилю и эпохе относится работа. ' +
@@ -1870,15 +1872,15 @@ function buildAiPrompt(question) {
           'Расскажи то, что зацепит думающего человека: что здесь было до снимка и что стало потом, почему место так выглядит, кто здесь жил, бывал, что уцелело. ' +
           'Не пересказывай бытовую обвязку — ближайшие кафе, банки, магазины не нужны. ' +
           'Если место тихое и неприметное, не выдумывай сенсацию: расширь рамку — улица, квартал, район, что стояло здесь до застройки, что рядом действительно значительно. ';
-    return intro +
+    return ask + intro +
         'Только проверяемые факты; где не уверен — скажи прямо. Отвечай по-русски, живо, коротко. ' +
+        'Ответь текстом — рассказом о месте, а не списком похожих снимков. ' +
         'Не ограничивайся Википедией и общими пересказами. Основой ответа всегда служат первичные и авторитетные источники — не соцсети и не пресса: архивные документы, справочники, энциклопедии, книги, научные, музейные и профильные публикации, материалы изучаемой эпохи. ' +
         'Соцсети, форумы и пресса — не источник факта, а зацепка: к ним можно прибегать только по малоизвестным местам вроде двора или отдельного дома, и тогда прямо говори, что сведения не подтверждены. ' +
         'Не спеши: сначала проверь факты, потом пиши. ' +
         'Жёлтую прессу и поверхностные пересказы не используй. ' +
         'В конце одной короткой фразой отметь, что ответ подготовлен для игры PinPast. ' +
-        'Не призывай вернуться в игру и не повторяй эту пометку больше одного раза. ' +
-        'Вопрос игрока: «' + question + '»';
+        'Не призывай вернуться в игру и не повторяй эту пометку больше одного раза.';
 }
 
 function askAiQuestion() {
@@ -1896,6 +1898,7 @@ function buildLensPrompt(question) {
     const year = paintYear(p);
     const geo = Array.isArray(p.geo) ? p.geo : null;
     const coords = geo ? `${geo[0]}, ${geo[1]}` : 'unknown';
+    const ask = 'The player asks: «' + question + '». ';
     const intro = roundIsPainting
         ? 'You are an art-historian storyteller in a game about old photographs and paintings. The PastVu painting is «' + title + '», ' + year + ', coordinates ' + coords + '. ' +
           'Identify what is depicted and what place it is, who the author is and what is known about them, and what style and era the work belongs to. ' +
@@ -1905,13 +1908,13 @@ function buildLensPrompt(question) {
           'Tell what will grip a thoughtful person: what was here before the photo and what became of it, why the place looks this way, who lived or stayed here, what has survived. ' +
           'Do not retell everyday surroundings — nearby cafes, banks and shops are irrelevant. ' +
           'If the place is quiet and unremarkable, do not invent a sensation: widen the frame — street, block, district, what stood here before development, what nearby is genuinely significant. ';
-    return intro +
+    return ask + intro +
         'Only verifiable facts; if unsure, say so. Answer in Russian, vividly and concisely. ' +
+        'Answer with text — a story about the place, not a gallery of similar pictures. ' +
         'Do not stop at Wikipedia and general retellings. The basis of the answer is always primary and authoritative sources — not social media and not the press: archival documents, reference books, encyclopedias, books, scholarly, museum and specialist publications, materials of the era. ' +
         'Social media, forums and the press are not a source of fact but a lead: use them only for obscure places such as a courtyard or a single house, and then say plainly that the information is unconfirmed. ' +
         'Do not rush: check the facts first, then write. Do not use yellow press or superficial retellings. ' +
-        'End with one short phrase noting that the answer was prepared for the PinPast game. Do not invite the player back and do not repeat this note more than once. ' +
-        'Player\'s question: «' + question + '»';
+        'End with one short phrase noting that the answer was prepared for the PinPast game. Do not invite the player back and do not repeat this note more than once.';
 }
 
 function askAiUrls() {
@@ -1954,6 +1957,14 @@ function askAiGo() {
     closeAskAI();
 }
 
+// Текстовый ИИ-режим без картинки: Google Lens иногда отвечает только галереей
+// похожих снимков — здесь вопрос, название и координаты уходят обычным запросом.
+function askAiText() {
+    const { textUrl } = askAiUrls();
+    window.open(textUrl, '_blank');
+    closeAskAI();
+}
+
 function askAiCopy() {
     const { prompt } = askAiUrls();
     const btn = document.getElementById('btn-ask-ai-copy');
@@ -1989,6 +2000,8 @@ function initAskAi() {
     modal.addEventListener('click', function(e) { if (e.target === modal) closeAskAI(); });
     const goBtn = document.getElementById('btn-ask-ai-go');
     if (goBtn) goBtn.addEventListener('click', askAiGo);
+    const textBtn = document.getElementById('btn-ask-ai-text');
+    if (textBtn) textBtn.addEventListener('click', askAiText);
     const copyBtn = document.getElementById('btn-ask-ai-copy');
     if (copyBtn) copyBtn.addEventListener('click', askAiCopy);
     modal.querySelectorAll('.ai-chip').forEach(function(chip) {
@@ -2226,7 +2239,7 @@ function fitMapToSelectedDistricts() {
 
 // === ЗАПУСК ИГРЫ ===
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('PinPast загружена. Версия 3.0.52...');
+    console.log('PinPast загружена. Версия 3.0.53...');
     
     // === ИНИЦИАЛИЗАЦИЯ ТЕМЫ ===
     const themeToggle = document.getElementById('theme-toggle');
